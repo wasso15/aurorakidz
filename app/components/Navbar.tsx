@@ -1,245 +1,203 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { locales, type Locale } from '../i18n/config'
+import { ArrowIcon, ChevronIcon, CloseIcon, LogoMark, MenuIcon } from './icons'
 
-const navLinks = [
-  { label: 'Notre impact', href: '/impact' },
-  { label: 'Pour les écoles', href: '/ecoles' },
-  { label: 'À propos', href: '/a-propos' },
-  { label: 'Actualités', href: '/actualites' },
-]
+export type NavProgram = { id: string; name: string; audience: string; tagline: string; short: string }
+export type NavAnnouncement = { strong: string; text: string; link: string; href: string }
+export type NavLabels = {
+  main: string; home: string; programs: string; gallery: string; impact: string; news: string; about: string
+  hesitate: string; compare: string; support: string; supportChild: string; enroll: string
+  openMenu: string; closeMenu: string; menu: string; language: string; otherLanguageAria: string
+}
 
-const programItems = [
-  {
-    href: '/programmes/bootcamp',
-    emoji: '💻',
-    name: 'Aurora Kidz Bootcamp',
-    desc: 'Vacances numériques, cent pour cent pratique.',
-    cta: 'Voir les sessions',
-  },
-  {
-    href: '/programmes/impact',
-    emoji: '🌟',
-    name: 'Aurora Kidz Impact',
-    desc: 'Accès à l\'éducation numérique pour les enfants vulnérables.',
-    cta: 'Soutenir un enfant',
-  },
-  {
-    href: '/programmes/schoollab',
-    emoji: '🏫',
-    name: 'Aurora SchoolLab',
-    desc: 'Transformation numérique des établissements scolaires.',
-    cta: 'Transformer mon école',
-  },
-]
-
-/* ─── Programmes dropdown (desktop) ─── */
-function ProgramsDropdown({ scrolled }: { scrolled: boolean }) {
-  const [open, setOpen] = useState(false)
-  const wrapRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    function onClickOutside(e: MouseEvent) {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false)
-    }
-    document.addEventListener('mousedown', onClickOutside)
-    return () => document.removeEventListener('mousedown', onClickOutside)
-  }, [])
-
+function Logo({ lang, label }: { lang: Locale; label: string }) {
   return (
-    <div
-      ref={wrapRef}
-      className="relative"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-    >
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        aria-expanded={open}
-        className="flex items-center gap-1 text-[13px] font-600 transition-colors whitespace-nowrap"
-        style={{ color: scrolled ? '#444' : 'rgba(255,255,255,0.88)' }}
-      >
-        Nos programmes
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-          style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }}>
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
-      </button>
+    <Link className="logo" href={`/${lang}`} aria-label={`Aurora Kidz, ${label}`}>
+      <LogoMark />
+      <span>aurora<span>kidz</span></span>
+    </Link>
+  )
+}
 
-      {open && (
-        <div
-          className="absolute top-full left-1/2 -translate-x-1/2 pt-4"
-          style={{ width: 340 }}
+/** FR | EN toggle: same page, other language. */
+function LanguageSwitch({ lang, labels }: { lang: Locale; labels: NavLabels }) {
+  const pathname = usePathname() ?? `/${lang}`
+  return (
+    <div className="langue" role="group" aria-label={labels.language}>
+      {locales.map((l) => (
+        <Link
+          key={l}
+          href={pathname.replace(/^\/[a-z]{2}(?=\/|$)/, `/${l}`)}
+          hrefLang={l}
+          lang={l}
+          aria-current={l === lang ? 'true' : undefined}
+          aria-label={l === lang ? undefined : labels.otherLanguageAria}
         >
-          <div className="rounded-2xl bg-white overflow-hidden" style={{ boxShadow: '0 24px 60px rgba(0,0,0,0.18)', border: '1px solid rgba(0,0,0,0.06)' }}>
-            {programItems.map(item => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setOpen(false)}
-                className="flex items-start gap-3 px-5 py-4 transition-colors hover:bg-[rgba(208,2,27,0.05)] border-b border-gray-50 last:border-b-0"
-              >
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0"
-                  style={{ background: 'rgba(208,2,27,0.08)' }}>
-                  {item.emoji}
-                </div>
-                <div className="min-w-0">
-                  <div className="font-800 text-sm text-gray-900">{item.name}</div>
-                  <div className="text-xs text-gray-500 leading-snug mt-0.5 mb-1">{item.desc}</div>
-                  <span className="text-xs font-700" style={{ color: 'var(--crimson)' }}>{item.cta} →</span>
-                </div>
-              </Link>
-            ))}
-            <Link
-              href="/programmes"
-              onClick={() => setOpen(false)}
-              className="block text-center text-xs font-700 uppercase tracking-widest py-3"
-              style={{ color: 'var(--crimson)', background: 'var(--cream)' }}
-            >
-              Voir tous nos programmes
-            </Link>
-          </div>
-        </div>
-      )}
+          {l.toUpperCase()}
+        </Link>
+      ))}
     </div>
   )
 }
 
-/* ─── Programmes accordion (mobile) ─── */
-function ProgramsAccordion({ onNavigate }: { onNavigate: () => void }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div>
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        aria-expanded={open}
-        className="flex items-center justify-between w-full text-sm font-600 text-gray-700"
-      >
-        Nos programmes
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
-          style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s ease' }}>
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
-      </button>
-      {open && (
-        <div className="flex flex-col gap-3 mt-3 pl-3 border-l-2" style={{ borderColor: 'rgba(208,2,27,0.2)' }}>
-          {programItems.map(item => (
-            <Link key={item.href} href={item.href} onClick={onNavigate} className="text-sm text-gray-600">
-              {item.emoji} {item.name}
-            </Link>
-          ))}
-          <Link href="/programmes" onClick={onNavigate} className="text-sm font-700" style={{ color: 'var(--crimson)' }}>
-            Voir tous nos programmes
-          </Link>
-        </div>
-      )}
-    </div>
-  )
-}
+export function Navbar({ lang, labels, programs, announcement }: { lang: Locale; labels: NavLabels; programs: NavProgram[]; announcement: NavAnnouncement }) {
+  const pathname = usePathname() ?? ''
+  const [dropdown, setDropdown] = useState(false)
+  // set when the visitor closes the panel while still hovering or focusing it
+  const [dismissed, setDismissed] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  const dropdownRef = useRef<HTMLLIElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
+  // once the announcement strip has scrolled away, the bar is stuck to the top and turns to frosted glass
+  const [stuck, setStuck] = useState(false)
+  const headerRef = useRef<HTMLElement>(null)
 
-export function Navbar() {
-  const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
+  const to = (path: string) => `/${lang}${path}`
+  const current = (path: string) => (pathname === to(path) ? ('page' as const) : undefined)
+  const inPrograms = pathname.startsWith(to('/programs'))
+  const links = [
+    { href: to('/gallery'), label: labels.gallery, current: current('/gallery') },
+    { href: to('/impact'), label: labels.impact, current: current('/impact') },
+    { href: to('/news'), label: labels.news, current: current('/news') },
+    { href: to('/about'), label: labels.about, current: current('/about') },
+  ]
+  const enrollHref = to('/programs/bootcamp#sessions')
+
+  const closeOnLink = (e: MouseEvent<HTMLElement>, close: () => void) => { if ((e.target as HTMLElement).closest('a')) close() }
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 50)
-    handler()
-    window.addEventListener('scroll', handler)
-    return () => window.removeEventListener('scroll', handler)
-  }, [])
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const top = headerRef.current?.getBoundingClientRect().top ?? 1
+      setStuck(window.scrollY > 4 && top <= 0.5)
+    }
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update) }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) }
+  }, [pathname])
+
+  useEffect(() => {
+    if (!dropdown) return
+    const onClick = (e: globalThis.MouseEvent) => { if (!dropdownRef.current?.contains(e.target as Node)) setDropdown(false) }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDropdown(false) }
+    document.addEventListener('click', onClick)
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('click', onClick); document.removeEventListener('keydown', onKey) }
+  }, [dropdown])
+
+  useEffect(() => {
+    document.body.classList.toggle('menu-ouvert', drawer)
+    if (!drawer) return
+    closeRef.current?.focus()
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setDrawer(false) }
+    document.addEventListener('keydown', onKey)
+    return () => { document.removeEventListener('keydown', onKey); document.body.classList.remove('menu-ouvert') }
+  }, [drawer])
 
   return (
-    <nav
-      className="navbar fixed top-0 left-0 right-0 z-50"
-      style={{
-        background: scrolled ? 'rgba(255,255,255,0.97)' : 'transparent',
-        boxShadow: scrolled ? '0 2px 24px rgba(0,0,0,0.09)' : 'none',
-      }}
-    >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-16">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-          <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-sm"
-            style={{ background: 'var(--crimson)' }}
-          >
-            A
+    <>
+      <div className="annonce">
+        <div className="wrap">
+          <p className="info">
+            <i />
+            <b>{announcement.strong}</b> · {announcement.text}
+            <Link href={announcement.href}>{announcement.link} →</Link>
+          </p>
+          <div className="cote">
+            <LanguageSwitch lang={lang} labels={labels} />
+            <Link className="lien-don" href={to('/donate')}>{labels.supportChild} <ArrowIcon /></Link>
           </div>
-          <span
-            className="font-bold text-lg tracking-tight"
-            style={{ fontFamily: 'var(--font-display)', color: scrolled ? '#1a1a1a' : '#fff' }}
-          >
-            Aurora Kidz
-          </span>
-        </Link>
-
-        {/* Desktop nav */}
-        <div className="hidden lg:flex items-center gap-6">
-          <ProgramsDropdown scrolled={scrolled} />
-          {navLinks.map(item => (
-            <Link
-              key={item.label}
-              href={item.href}
-              className="text-[13px] font-600 transition-colors whitespace-nowrap"
-              style={{ color: scrolled ? '#444' : 'rgba(255,255,255,0.88)' }}
-            >
-              {item.label}
-            </Link>
-          ))}
         </div>
-
-        {/* Dual CTAs */}
-        <div className="hidden lg:flex items-center gap-3">
-          <Link
-            href="/#donate"
-            className="text-[13px] font-700 rounded-full px-4 py-2 transition-all border"
-            style={{
-              color: scrolled ? 'var(--crimson)' : '#fff',
-              borderColor: scrolled ? 'var(--crimson)' : 'rgba(255,255,255,0.5)',
-              background: 'transparent',
-            }}
-          >
-            Soutenir notre mission
-          </Link>
-          <Link href="/programmes/bootcamp" className="btn-primary" style={{ padding: '0.55rem 1.25rem', fontSize: '0.8125rem' }}>
-            Inscrire mon enfant
-          </Link>
-        </div>
-
-        {/* Mobile */}
-        <button className="lg:hidden p-2" onClick={() => setMenuOpen(!menuOpen)}
-          style={{ color: scrolled ? '#1a1a1a' : '#fff' }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-            {menuOpen
-              ? <><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></>
-              : <><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></>
-            }
-          </svg>
-        </button>
       </div>
 
-      {menuOpen && (
-        <div className="lg:hidden bg-white border-t border-gray-100 px-6 py-5 flex flex-col gap-4 max-h-[calc(100vh-4rem)] overflow-y-auto">
-          <ProgramsAccordion onNavigate={() => setMenuOpen(false)} />
-          {navLinks.map(item => (
-            <Link key={item.label} href={item.href} className="text-sm font-600 text-gray-700" onClick={() => setMenuOpen(false)}>
-              {item.label}
-            </Link>
-          ))}
-          <div className="flex flex-col gap-2 pt-2 border-t border-gray-100">
-            <Link href="/programmes/bootcamp" className="btn-primary text-sm w-full text-center" onClick={() => setMenuOpen(false)}>
-              Inscrire mon enfant
-            </Link>
-            <Link href="/#donate" className="text-sm font-700 py-2.5 rounded-full border-2 w-full text-center transition-colors"
-              style={{ color: 'var(--crimson)', borderColor: 'var(--crimson)' }} onClick={() => setMenuOpen(false)}>
-              Soutenir notre mission
-            </Link>
+      <header ref={headerRef} className={`nav${stuck ? ' verre' : ''}`}>
+        <div className="barre wrap">
+          <Logo lang={lang} label={labels.home} />
+          <nav aria-label={labels.main}>
+            <ul className="menu">
+              <li ref={dropdownRef} className={`deroulant${dropdown ? ' ouvert' : ''}${dismissed ? ' ferme' : ''}`}
+                onMouseEnter={() => setDismissed(false)}
+                onMouseLeave={() => { setDropdown(false); setDismissed(false) }}
+              >
+                <button
+                  className="lien"
+                  type="button"
+                  aria-expanded={dropdown}
+                  aria-controls="sous-programmes"
+                  aria-current={inPrograms ? 'true' : undefined}
+                  onClick={() => { setDismissed(dropdown); setDropdown(!dropdown) }}
+                >
+                  {labels.programs} <ChevronIcon />
+                </button>
+                <div className="sous" id="sous-programmes" onClick={(e) => closeOnLink(e, () => { setDropdown(false); setDismissed(true) })}>
+                  <div className="panneau">
+                    <div className="trio">
+                      {programs.map((p) => (
+                        <Link key={p.id} className={`mini c-${p.id}`} href={to(`/programs/${p.id}`)}>
+                          <small>{p.audience}</small>
+                          <span className="rond"><ArrowIcon /></span>
+                          <b>{p.name}</b>
+                          <em>{p.tagline}</em>
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="pied">
+                      <span>{labels.hesitate}</span>
+                      <Link href={to('/programs')}>{labels.compare} →</Link>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              {links.map((l) => (
+                <li key={l.href}><Link href={l.href} aria-current={l.current}>{l.label}</Link></li>
+              ))}
+            </ul>
+          </nav>
+          <div className="actions">
+            <Link className="btn btn-carmin btn-sm" href={enrollHref}>{labels.enroll}</Link>
+            <button className="burger" type="button" aria-label={labels.openMenu} aria-expanded={drawer} aria-controls="tiroir" onClick={() => setDrawer(true)}>
+              <MenuIcon />
+            </button>
           </div>
         </div>
-      )}
-    </nav>
+      </header>
+
+      <div className="tiroir" id="tiroir" role="dialog" aria-modal="true" aria-label={labels.menu} onClick={(e) => closeOnLink(e, () => setDrawer(false))}>
+        <div className="tete">
+          <Logo lang={lang} label={labels.home} />
+          <div className="droite">
+            <LanguageSwitch lang={lang} labels={labels} />
+            <button ref={closeRef} className="fermer" type="button" aria-label={labels.closeMenu} onClick={() => setDrawer(false)}>
+              <CloseIcon />
+            </button>
+          </div>
+        </div>
+        <details open>
+          <summary>{labels.programs} <ChevronIcon /></summary>
+          <div className="progs">
+            {programs.map((p) => (
+              <Link key={p.id} className={`ligne-prog c-${p.id}`} href={to(`/programs/${p.id}`)}>
+                <span><b>{p.name}</b><small>{p.audience} · {p.short}</small></span>
+                <span className="rond"><ArrowIcon /></span>
+              </Link>
+            ))}
+          </div>
+        </details>
+        {links.map((l) => (
+          <Link key={l.href} className="grand" href={l.href} aria-current={l.current}>{l.label}</Link>
+        ))}
+        <div className="bas-actions">
+          <Link className="btn btn-carmin" href={enrollHref}>{labels.enroll} <span className="ar"><ArrowIcon /></span></Link>
+          <Link className="btn btn-ligne" href={to('/donate')}>{labels.supportChild}</Link>
+        </div>
+      </div>
+    </>
   )
 }
