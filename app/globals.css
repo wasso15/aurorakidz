@@ -1,0 +1,311 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&display=swap');
+@import 'tailwindcss';
+
+html, body {
+  height: 100%;
+}
+
+:root {
+  --crimson: #D0021B;
+  --crimson-deep: #8B0000;
+  --crimson-vivid: #FF1744;
+  --crimson-light: #FF4569;
+  --cream: #FFF8F8;
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  background: #fff;
+  color: #1a1a1a;
+  overflow-x: hidden;
+}
+
+/* ─── Scroll animations ─── */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity 0.7s cubic-bezier(.22,1,.36,1), transform 0.7s cubic-bezier(.22,1,.36,1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-50px);
+  transition: opacity 0.8s cubic-bezier(.22,1,.36,1), transform 0.8s cubic-bezier(.22,1,.36,1);
+}
+.reveal-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.reveal-right {
+  opacity: 0;
+  transform: translateX(50px);
+  transition: opacity 0.8s cubic-bezier(.22,1,.36,1), transform 0.8s cubic-bezier(.22,1,.36,1);
+}
+.reveal-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.88);
+  transition: opacity 0.6s cubic-bezier(.22,1,.36,1), transform 0.6s cubic-bezier(.22,1,.36,1);
+}
+.reveal-scale.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+.delay-100 { transition-delay: 0.1s !important; }
+.delay-200 { transition-delay: 0.2s !important; }
+.delay-300 { transition-delay: 0.3s !important; }
+.delay-400 { transition-delay: 0.4s !important; }
+.delay-500 { transition-delay: 0.5s !important; }
+
+/* ─── Hero gradient + animated background ─── */
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes blobA {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  33%       { transform: translate(60px, -40px) scale(1.15); }
+  66%       { transform: translate(-30px, 30px) scale(0.92); }
+}
+@keyframes blobB {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  33%       { transform: translate(-50px, 30px) scale(1.1); }
+  66%       { transform: translate(40px, -50px) scale(0.95); }
+}
+@keyframes blobC {
+  0%, 100% { transform: translate(0px, 0px) scale(1); }
+  50%       { transform: translate(30px, 50px) scale(1.2); }
+}
+@keyframes particleDrift {
+  0%   { transform: translateY(0px) translateX(0px); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(-120px) translateX(20px); opacity: 0; }
+}
+
+.hero-bg {
+  background: linear-gradient(135deg, #6B0000, #8B0000, #C41230, #D0021B, #B31020, #8B0000);
+  background-size: 300% 300%;
+  animation: gradientShift 12s ease infinite;
+  position: relative;
+}
+
+/* Animated blobs */
+.hero-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  pointer-events: none;
+  will-change: transform;
+}
+.hero-blob-a {
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(255,23,68,0.45) 0%, transparent 70%);
+  top: -100px; right: -80px;
+  animation: blobA 14s ease-in-out infinite;
+}
+.hero-blob-b {
+  width: 420px; height: 420px;
+  background: radial-gradient(circle, rgba(139,0,0,0.55) 0%, transparent 70%);
+  bottom: -60px; left: -60px;
+  animation: blobB 18s ease-in-out infinite;
+}
+.hero-blob-c {
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(255,69,105,0.3) 0%, transparent 70%);
+  top: 40%; left: 35%;
+  animation: blobC 10s ease-in-out infinite;
+}
+
+/* Floating particles */
+.hero-particle {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 9999px;
+  background: rgba(255,255,255,0.55);
+  pointer-events: none;
+  animation: particleDrift linear infinite;
+}
+
+/* Grid overlay */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  mask-image: linear-gradient(to bottom, transparent, rgba(0,0,0,0.6) 20%, rgba(0,0,0,0.6) 80%, transparent);
+}
+
+/* ─── Floating mockup cards ─── */
+@keyframes float1 {
+  0%, 100% { transform: translateY(0px) rotate(-4deg); }
+  50% { transform: translateY(-16px) rotate(-4deg); }
+}
+@keyframes float2 {
+  0%, 100% { transform: translateY(0px) rotate(2deg); }
+  50% { transform: translateY(-22px) rotate(2deg); }
+}
+@keyframes float3 {
+  0%, 100% { transform: translateY(0px) rotate(-2deg); }
+  50% { transform: translateY(-12px) rotate(-2deg); }
+}
+.float-1 { animation: float1 6s ease-in-out infinite; }
+.float-2 { animation: float2 7s ease-in-out infinite 1s; }
+.float-3 { animation: float3 5.5s ease-in-out infinite 0.5s; }
+
+/* ─── Shimmer button ─── */
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  background: var(--crimson);
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 700;
+  border-radius: 9999px;
+  padding: 0.85rem 2rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  border: none;
+  cursor: pointer;
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(208,2,27,0.45);
+  background: #B80018;
+}
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255,255,255,0.25), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.5s ease;
+}
+.btn-primary:hover::after {
+  left: 150%;
+}
+
+.btn-outline {
+  background: transparent;
+  color: #fff;
+  font-family: var(--font-body);
+  font-weight: 700;
+  border-radius: 9999px;
+  padding: 0.85rem 2rem;
+  border: 2px solid rgba(255,255,255,0.6);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-outline:hover {
+  background: rgba(255,255,255,0.15);
+  border-color: #fff;
+  transform: translateY(-2px);
+}
+
+/* ─── Cards ─── */
+.program-card {
+  border-radius: 20px;
+  transition: transform 0.3s cubic-bezier(.22,1,.36,1), box-shadow 0.3s ease;
+  cursor: pointer;
+}
+.program-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 24px 60px rgba(0,0,0,0.12);
+}
+
+.testimonial-card {
+  border-radius: 16px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.testimonial-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.08);
+}
+
+/* ─── Stat counter glow ─── */
+.stat-number {
+  font-family: var(--font-display);
+  background: linear-gradient(135deg, #D0021B, #FF4569);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─── Diagonal stripe pattern ─── */
+.stripe-pattern {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255,255,255,0.06) 0px,
+    rgba(255,255,255,0.06) 1px,
+    transparent 1px,
+    transparent 12px
+  );
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f5f5f5; }
+::-webkit-scrollbar-thumb { background: #D0021B; border-radius: 9999px; }
+
+/* ─── Navbar blur ─── */
+.navbar {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* ─── Pill badge ─── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(208,2,27,0.1);
+  color: var(--crimson);
+  border: 1px solid rgba(208,2,27,0.2);
+  border-radius: 9999px;
+  padding: 4px 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ─── Journey image hover ─── */
+.journey-img {
+  transition: transform 0.4s cubic-bezier(.22,1,.36,1);
+  overflow: hidden;
+  border-radius: 16px;
+}
+.journey-img:hover img {
+  transform: scale(1.06);
+}
+.journey-img img {
+  transition: transform 0.4s cubic-bezier(.22,1,.36,1);
+}
+
+/* ─── Gradient line ─── */
+.gradient-line {
+  height: 3px;
+  background: linear-gradient(90deg, #D0021B, #FF4569, #FF1744);
+  border-radius: 9999px;
+}
