@@ -177,6 +177,16 @@ export const en: Dictionary = {
 
   home: {
     hero: {
+      rotation: {
+        region: 'Featured',
+        mission: 'Aurora Kidz',
+        pause: 'Pause the rotation',
+        play: 'Resume the rotation',
+        closesIn: 'Closes in',
+        days: 'days',
+        hours: 'hours',
+        minutes: 'min',
+      },
       eyebrow: 'Kinshasa · DRC · since 2022',
       title: 'Building an inclusive digital *generation.*',
       lede: 'We train children, support the most vulnerable and transform schools through digital skills.',

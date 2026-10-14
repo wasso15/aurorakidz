@@ -2,15 +2,18 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { DonationWidget } from '../components/DonationWidget'
+import { HeroRotator, type HeroCampaign } from '../components/HeroRotator'
 import { CheckIcon, FeatureIcon } from '../components/icons'
 import { ArchSplit, Cards, ProgramCards, Stats } from '../components/sections'
 import { Testimonials } from '../components/Testimonials'
 import { Accent, ButtonLink, Eyebrow, SectionHeader } from '../components/ui'
+import { campaign, campaignIsSample } from '../content/campaign'
 import { albums, albumsAreSamples } from '../content/gallery'
 import { photoUrl, photos } from '../content/photos'
 import { homeStatKeys } from '../content/stats'
 import { isLocale } from '../i18n/config'
 import { getDictionary } from '../i18n/dictionaries'
+import { campaignWindow } from '../lib/campaign'
 import { pageMetadata } from '../lib/seo'
 import { href, mailto } from '../lib/site'
 import { getTestimonials } from '../lib/testimonials'
@@ -30,64 +33,79 @@ export default async function HomePage({ params }: Props) {
   const hero = h.hero
   const testimonials = getTestimonials(lang, dict)
   const example = dict.common.example
+  // announcement that alternates with the hero while a campaign is on (see app/content/campaign.ts)
+  const heroCampaign: HeroCampaign | null = campaign && campaignWindow && {
+    program: campaign.program,
+    ...campaignWindow,
+    label: campaign.label[lang],
+    badge: campaign.badge[lang],
+    title: campaign.title[lang],
+    facts: campaign.facts.map((fact) => fact[lang]),
+    cta: { label: campaign.cta.label[lang], href: href(lang, campaign.cta.path) },
+    secondary: { label: campaign.secondary.label[lang], href: href(lang, campaign.secondary.path) },
+    image: { src: photoUrl(campaign.photo, 900, 1040, true), alt: photos[campaign.photo].alt[lang] },
+    sample: campaignIsSample ? example : null,
+  }
   const monthYear = new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric', timeZone: 'UTC' })
 
   return (
     <>
       {/* ───────── Hero ───────── */}
-      <div className="hero">
-        <div className="wrap">
-          <div className="grille">
-            <div>
-              <Eyebrow>{hero.eyebrow}</Eyebrow>
-              <h1 style={{ marginTop: 22 }}>
-                {hero.title.split('*')[0]}
-                <span className="serif">
-                  {hero.title.split('*')[1]}
-                  <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M3 14C60 2 110 18 160 9s90-6 137 3" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-                  </svg>
-                </span>
-              </h1>
-              <p className="lede">{hero.lede}</p>
-              <div className="cta">
-                <ButtonLink href={href(lang, '/programs/bootcamp#sessions')}>{dict.common.enroll}</ButtonLink>
-                <ButtonLink href={href(lang, '/donate')} variant="ligne">{dict.common.supportChild}</ButtonLink>
+      <HeroRotator campaign={heroCampaign} labels={hero.rotation}>
+        <div className="hero">
+          <div className="wrap">
+            <div className="grille">
+              <div>
+                <Eyebrow>{hero.eyebrow}</Eyebrow>
+                <h1 style={{ marginTop: 22 }}>
+                  {hero.title.split('*')[0]}
+                  <span className="serif">
+                    {hero.title.split('*')[1]}
+                    <svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M3 14C60 2 110 18 160 9s90-6 137 3" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
+                    </svg>
+                  </span>
+                </h1>
+                <p className="lede">{hero.lede}</p>
+                <div className="cta">
+                  <ButtonLink href={href(lang, '/programs/bootcamp#sessions')}>{dict.common.enroll}</ButtonLink>
+                  <ButtonLink href={href(lang, '/donate')} variant="ligne">{dict.common.supportChild}</ButtonLink>
+                </div>
+                <div className="aiguillage">
+                  <span>{hero.youAre}</span>
+                  <Link className="puce" href={href(lang, '/programs/bootcamp')}>{hero.parent}</Link>
+                  <Link className="puce" href={href(lang, '/programs/schoollab')}>{hero.school}</Link>
+                  <Link className="puce" href={href(lang, '/donate')}>{hero.donor}</Link>
+                  <Link className="puce" href={href(lang, '/about#partners')}>{hero.company}</Link>
+                </div>
               </div>
-              <div className="aiguillage">
-                <span>{hero.youAre}</span>
-                <Link className="puce" href={href(lang, '/programs/bootcamp')}>{hero.parent}</Link>
-                <Link className="puce" href={href(lang, '/programs/schoollab')}>{hero.school}</Link>
-                <Link className="puce" href={href(lang, '/donate')}>{hero.donor}</Link>
-                <Link className="puce" href={href(lang, '/about#partners')}>{hero.company}</Link>
+              <div className="collage">
+                <div className="soleil" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <div className="arche"><img src={photoUrl('girlLaptop', 900, 1200, true)} alt={hero.imageAlt} width={900} height={1200} fetchPriority="high" /></div>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <div className="vignette"><img src={photoUrl('headphones', 520, 560)} alt={hero.thumbAlt} width={520} height={560} /></div>
+                <div className="code" aria-hidden="true">
+                  <u>{hero.code[0]}</u> {hero.code[1]}<br />
+                  &nbsp;&nbsp;<em>{hero.code[2]}</em> {hero.code[3]}<br />
+                  &nbsp;&nbsp;<em>{hero.code[4]}</em> {hero.code[5]}
+                </div>
+                <div className="fiche">
+                  <small>{hero.cardLabel}</small>
+                  <b>{hero.cardTitle}</b>
+                  {hero.cardText}
+                </div>
+                <svg className="tampon" viewBox="0 0 120 120" aria-hidden="true">
+                  <defs><path id="stamp-circle" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" /></defs>
+                  <circle cx="60" cy="60" r="58" fill="var(--creme)" />
+                  <text><textPath href="#stamp-circle">{hero.stamp}</textPath></text>
+                  <image href="/logo.png" x="39" y="44" width="42" height="32" />
+                </svg>
               </div>
-            </div>
-            <div className="collage">
-              <div className="soleil" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <div className="arche"><img src={photoUrl('girlLaptop', 900, 1200, true)} alt={hero.imageAlt} width={900} height={1200} fetchPriority="high" /></div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <div className="vignette"><img src={photoUrl('headphones', 520, 560)} alt={hero.thumbAlt} width={520} height={560} /></div>
-              <div className="code" aria-hidden="true">
-                <u>{hero.code[0]}</u> {hero.code[1]}<br />
-                &nbsp;&nbsp;<em>{hero.code[2]}</em> {hero.code[3]}<br />
-                &nbsp;&nbsp;<em>{hero.code[4]}</em> {hero.code[5]}
-              </div>
-              <div className="fiche">
-                <small>{hero.cardLabel}</small>
-                <b>{hero.cardTitle}</b>
-                {hero.cardText}
-              </div>
-              <svg className="tampon" viewBox="0 0 120 120" aria-hidden="true">
-                <defs><path id="stamp-circle" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" /></defs>
-                <circle cx="60" cy="60" r="58" fill="var(--creme)" />
-                <text><textPath href="#stamp-circle">{hero.stamp}</textPath></text>
-                <image href="/logo.png" x="39" y="44" width="42" height="32" />
-              </svg>
             </div>
           </div>
         </div>
-      </div>
+      </HeroRotator>
 
       <div className="ruban-zone">
         <div className="ruban" aria-hidden="true">

@@ -175,6 +175,16 @@ export const fr = {
 
   home: {
     hero: {
+      rotation: {
+        region: 'À la une',
+        mission: 'Aurora Kidz',
+        pause: 'Mettre le défilement en pause',
+        play: 'Relancer le défilement',
+        closesIn: 'Clôture dans',
+        days: 'jours',
+        hours: 'heures',
+        minutes: 'min',
+      },
       eyebrow: 'Kinshasa · RDC · depuis 2022',
       title: 'Construire une génération numérique *inclusive.*',
       lede: 'Nous formons les enfants, accompagnons les plus vulnérables et transformons les écoles par le numérique.',

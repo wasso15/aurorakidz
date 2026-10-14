@@ -16,6 +16,8 @@ export const MenuIcon = () => <Line><path d="M4 8h16M4 16h16" /></Line>
 export const MailIcon = () => <Line width={2}><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M4 7l8 6 8-6" /></Line>
 export const PersonIcon = () => <Line width={2}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></Line>
 
+export const PauseIcon = () => <Line width={3}><path d="M8 5v14M16 5v14" /></Line>
+
 export const PlayIcon = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" />

@@ -8,6 +8,7 @@ import { Navbar } from '../components/Navbar'
 import { JsonLd } from '../components/ui'
 import { isLocale, locales } from '../i18n/config'
 import { getDictionary } from '../i18n/dictionaries'
+import { campaignFlagScript } from '../lib/campaign'
 import { organizationJsonLd } from '../lib/seo'
 import { contactLink, href, programIds, site } from '../lib/site'
 import '../globals.css'
@@ -49,8 +50,10 @@ export default async function RootLayout({ children, params }: Props) {
   const c = dict.common
 
   return (
-    <html lang={lang} className={`${bricolage.variable} ${poppins.variable} ${instrument.variable}`}>
+    <html lang={lang} className={`${bricolage.variable} ${poppins.variable} ${instrument.variable}`} suppressHydrationWarning>
       <body>
+        {/* before anything is painted: tells the page whether a campaign is on today (see app/lib/campaign.ts) */}
+        {campaignFlagScript && <script dangerouslySetInnerHTML={{ __html: campaignFlagScript }} />}
         <a className="skip" href="#content">{c.skip}</a>
         <Navbar
           lang={lang}

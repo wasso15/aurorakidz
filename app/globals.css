@@ -106,8 +106,8 @@
   .logo { display: flex; align-items: center; gap: 10px; min-height: 44px; font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: -.04em; }
   .logo svg { width: 34px; height: 34px; }
   .logo span span { color: var(--carmin); }
-  .menu { display: flex; align-items: center; gap: 28px; list-style: none; padding: 0; font-size: 13.5px; font-weight: 600; }
-  .menu > li > a, .lien { display: inline-flex; align-items: center; gap: 6px; height: 44px; font-weight: 500; opacity: .8; transition: opacity .15s; }
+  .menu { display: flex; align-items: center; gap: 28px; list-style: none; padding: 0; font-size: 15px; font-weight: 600; }
+  .menu > li > a, .lien { display: inline-flex; align-items: center; gap: 6px; height: 44px; font-weight: 600; opacity: .8; transition: opacity .15s; }
   .menu > li > a:hover, .lien:hover, .menu [aria-current], .deroulant:hover .lien, .deroulant.ouvert .lien { opacity: 1; }
   .menu [aria-current] { box-shadow: inset 0 -2px 0 var(--carmin); }
   .lien svg { width: 14px; height: 14px; transition: transform .2s; }
@@ -985,5 +985,63 @@
     /* testimonial filters stay on one line beside the title */
     .temoins .filtres { flex: none; flex-wrap: nowrap; }
     .temoins .filtre { height: 40px; padding: 0 15px; font-size: 14px; }
+  }
+
+  /* ───── home hero: during a campaign it alternates between the announcement and the usual hero ───── */
+  .hero-scene { position: relative; display: grid; }
+  .hero-vue { grid-area: 1 / 1; min-width: 0; transition: opacity .6s ease, visibility .6s; }
+  /* the announcement only exists while the campaign flag is on the document; a script sets it before the first paint */
+  .vue-campagne { display: none; }
+  :root[data-campagne='on'] .vue-campagne { display: flex; }
+  :root[data-campagne='on'] .hero-scene:not([data-vue]) .vue-normal, .hero-scene[data-vue='campagne'] .vue-normal, .hero-scene[data-vue='normal'] .vue-campagne { opacity: 0; visibility: hidden; }
+  /* the announcement: a programme hero that fills the height of the scene */
+  .hero-prog.campagne { flex: 1; display: flex; margin-bottom: 0; }
+  .hero-prog.campagne > .wrap { display: flex; }
+  .hero-prog.campagne .grille { flex: 1; }
+  .hero-prog.campagne .texte { align-self: center; padding-bottom: 100px; }
+  .campagne .badge { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 14px; margin-bottom: 18px; border-radius: 999px; background: var(--soleil); color: var(--nuit); font-size: 13px; font-weight: 700; }
+  .campagne .badge i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--carmin); }
+  .campagne h2 { font-size: clamp(32px, 4vw, 58px); }
+  .campagne h2 .serif { color: var(--soleil); }
+  .campagne.c-impact h2 .serif { color: var(--carmin); }
+  .hero-prog.campagne .faits { align-items: center; margin: 22px 0 24px; }
+  .hero-prog.campagne .cta { margin-bottom: 0; }
+  .campagne .decompte { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 58px; margin-top: 22px; font-size: 13.5px; }
+  .campagne .case { display: grid; place-items: center; min-width: 60px; padding: 8px 10px; border-radius: 14px; background: rgba(20, 17, 43, .22); font-size: 11.5px; line-height: 1.25; }
+  .campagne .case b { font-family: var(--display); font-size: 24px; line-height: 1; }
+  .campagne.c-impact .case { background: rgba(255, 255, 255, .5); }
+  /* the switch under the two views: each bar fills in eight seconds, then hands over to the other view */
+  .hero-pistes { position: absolute; left: 0; right: 0; bottom: 26px; z-index: 2; color: var(--encre); pointer-events: none; transition: color .4s ease; }
+  .hero-scene[data-vue='campagne'] .hero-pistes { left: 14px; right: 14px; color: #fff; }
+  .hero-scene[data-vue='campagne']:has(.campagne.c-impact) .hero-pistes { color: var(--nuit); }
+  .hero-pistes .wrap { display: flex; align-items: flex-end; gap: 14px; }
+  .piste { pointer-events: auto; flex: 0 1 210px; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; font-size: 13.5px; font-weight: 600; opacity: .6; transition: opacity .2s ease; }
+  .piste span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .piste.actif, .piste:hover { opacity: 1; }
+  .piste i { display: block; position: relative; height: 3px; margin-top: 8px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, currentColor 24%, transparent); }
+  .piste i::after { content: ''; position: absolute; inset: 0; background: currentColor; transform: scaleX(0); transform-origin: left center; }
+  .piste.actif i::after { animation: piste-remplit 8s linear forwards; }
+  /* the rotation waits while the visitor points at the hero, reaches it with the keyboard, or has paused it */
+  .hero-pistes .pause .piste.actif i::after, .hero-scene:hover .piste.actif i::after, .hero-scene:has(:focus-visible) .piste.actif i::after { animation-play-state: paused; }
+  @keyframes piste-remplit { to { transform: scaleX(1); } }
+  .arret { pointer-events: auto; flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .arret svg { width: 15px; height: 15px; }
+  @media (min-width: 961px) {
+    /* room for the switch under the usual hero */
+    :root[data-campagne='on'] .hero-scene .hero { padding-bottom: 104px; }
+  }
+  @media (max-width: 960px) {
+    /* on small screens the switch sits under the views instead of over them */
+    .hero-pistes, .hero-scene[data-vue='campagne'] .hero-pistes { position: static; grid-row: 2; left: auto; right: auto; padding: 14px 0 20px; color: var(--encre); }
+    /* the photo takes whatever height the usual hero leaves, so the card has no empty band */
+    .hero-prog.campagne .grille { grid-template-rows: auto 1fr; }
+    .hero-prog.campagne .texte { align-self: start; padding-bottom: 0; }
+    .hero-prog.campagne .photo { position: relative; align-self: stretch; height: auto; min-height: 260px; }
+    .hero-prog.campagne .photo img { position: absolute; inset: 0; }
+    .piste { flex: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-vue, .hero-pistes { transition: none; }
+    .piste.actif i::after { animation: none; transform: none; }
   }
 }
