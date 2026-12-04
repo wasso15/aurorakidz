@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { youtubeEmbed } from '../lib/youtube'
 import { ArrowIcon, CloseIcon } from './icons'
 
 export type LightboxItem = {
@@ -54,7 +55,8 @@ export function Lightbox({ items, index, onIndex, labels }: Props) {
             ) : item.video?.youtube ? (
               <iframe
                 key={item.src}
-                src={`https://www.youtube-nocookie.com/embed/${item.video.youtube}?autoplay=1&rel=0`}
+                src={youtubeEmbed(item.video.youtube)}
+                referrerPolicy="strict-origin-when-cross-origin"
                 title={item.title}
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowFullScreen

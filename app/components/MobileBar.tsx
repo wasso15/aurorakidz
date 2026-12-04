@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { Locale } from '../i18n/config'
+import { missionDonatePath } from '../lib/site'
 import { MailIcon, WhatsAppIcon } from './icons'
 
 export type MobileBarLabels = {
@@ -19,8 +20,8 @@ export function MobileBar({ lang, labels, contactHref, hasWhatsApp }: { lang: Lo
   let actions = [enroll, support]
   if (pathname === to('/programs/bootcamp')) actions = [{ href: '#sessions', label: labels.sessions }, support]
   else if (pathname === to('/programs/schoollab')) actions = [{ href: '#request', label: labels.request }, support]
-  else if (pathname === to('/programs/impact')) actions = [{ href: to('/donate'), label: labels.supportChild }, enroll]
-  else if (pathname === to('/donate')) actions = [{ href: '#give', label: labels.give }, enroll]
+  else if (pathname === to('/programs/impact')) actions = [{ href: to(missionDonatePath), label: labels.supportChild }, enroll]
+  else if (pathname === to(missionDonatePath)) actions = [{ href: '#give', label: labels.give }, enroll]
 
   return (
     <nav className="barre-mobile" aria-label={labels.quickActions}>

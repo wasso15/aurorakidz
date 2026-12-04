@@ -1,0 +1,90 @@
+/** Texts of the Mission 01 donation page (/donate). Same shape as en-mission.ts. */
+export const missionPage = {
+  brand: 'Aurora Kidz Impact',
+  give: 'Je soutiens la mission',
+  giveItems: 'Je donne du matériel',
+  nav: { label: 'Sections', mission: 'La mission', budget: 'Le budget', items: 'Matériel', questions: 'Questions' },
+  hero: {
+    title: 'Le talent est déjà là. Donnons-lui', accent: 'accès.',
+    text: "Du 26 au 31 décembre, nous formons gratuitement 24 enfants d'un orphelinat de Kinshasa au numérique. Leur chaise est prête. Il manque l'ordinateur.",
+    chair: 'La chaise en bois de la campagne, vide, qui attend un enfant',
+    of: 'sur',
+  },
+  stats: {
+    label: 'La collecte en chiffres', raised: 'Réunis à ce jour', ofGoal: "de l'objectif", toEquip: 'pour équiper la mission.', cta: 'Je complète la collecte',
+    children: '24 enfants', groups: 'en 2 groupes de 12', daysLabel: "Les six jours d'ateliers", month: 'déc.', party: 'fête', days: '6 jours', daysNote: "d'ateliers, fête le 31",
+    note: "Mis à jour chaque samedi. Seul l'argent réellement reçu est compté, pas les promesses.",
+  },
+  why: {
+    title: 'Une place les attend',
+    text: "Beaucoup d'enfants à Kinshasa n'ont jamais eu un ordinateur entre les mains. La curiosité et les idées sont là. Il manque l'accès, l'équipement et quelqu'un pour accompagner.",
+    watch: 'Voir le film en entier', film: 'Les Questions du Futur', soon: 'Film bientôt disponible',
+  },
+  days: {
+    title: "Six jours d'ateliers à l'orphelinat", text: "Du 26 au 31 décembre, sur place, avec l'orphelinat partenaire.", label: 'Le programme', tag: '24 enfants · 2 groupes',
+    items: [
+      { title: 'Culture numérique', short: "Prendre en main l'ordinateur", text: "Prendre en main l'ordinateur. Pour beaucoup d'enfants, c'est le tout premier." },
+      { title: 'Scratch', short: 'Leurs premiers programmes', text: 'Assembler des blocs pour écrire leurs premiers programmes.' },
+      { title: 'Excel', short: 'Leurs premiers tableurs', text: 'Remplir leurs premiers tableurs.' },
+      { title: 'La remise de dons', short: 'Priorité aux vivres', text: 'Une remise de dons à la structure, avec priorité aux vivres.' },
+      { title: 'La fête du 31 décembre', short: 'Ils présentent leurs créations', text: 'La fête de clôture : les enfants présentent leurs créations.' },
+    ],
+  },
+  donate: {
+    title: 'Je soutiens la Mission 01', text: 'Faites votre don en trois étapes.', textVideo: 'Regardez la vidéo, puis faites votre don en trois étapes.',
+    videoTitle: 'Le besoin, expliqué', videoText: 'Ce qui manque, et ce que votre don change.', play: 'Lire la vidéo', videoSoon: 'Vidéo bientôt disponible', onYoutube: 'Regarder sur YouTube ↗', close: 'Fermer la vidéo',
+    total: 'Total', report: "Rapport des dépenses publié en janvier 2027. Si la collecte dépasse l'objectif, le surplus va à la prochaine mission Impact.",
+  },
+  items: {
+    title: 'Donner du matériel', text: 'Un ordinateur qui ne sert plus chez vous peut servir à deux enfants pendant six jours. Voici ce qui nous manque encore.',
+    whatsapp: 'Proposer du matériel sur WhatsApp', email: 'Proposer du matériel par e-mail', offer: 'Je propose', urgent: 'le plus urgent', received: '{got} sur {goal}', progress: 'Progression de la collecte de matériel',
+    message: 'Bonjour, je souhaite proposer du matériel pour la Mission 01 : ',
+    list: [
+      { title: 'Ordinateurs portables', text: 'En état de marche, avec leur chargeur.' },
+      { title: 'Un projecteur', text: 'Pour montrer les écrans à tout le groupe.' },
+      { title: 'Des vivres', text: 'Pour la structure qui accueille les enfants.' },
+    ],
+    promises: ['Vos données sont effacées avant usage', 'Vous recevez un reçu'],
+  },
+  selection: {
+    title: "Comment nous avons choisi l'orphelinat", text: "Chaque étape a été filmée, de l'appel aux orphelinats jusqu'aux essais sur place.", step: 'Étape {n}', next: 'Prochaine étape',
+    steps: [
+      { title: "L'appel aux orphelinats", text: 'Nous avons lancé un appel aux orphelinats de Kinshasa.' },
+      { title: 'La descente sur le terrain', text: 'Nous avons rendu visite aux structures qui ont répondu.' },
+      { title: 'Le choix', text: "Nous avons retenu l'orphelinat partenaire de la mission." },
+      { title: 'La simulation de la formation', text: 'Nous testons les ateliers sur place avant le 26 décembre.' },
+    ],
+  },
+  faqTitle: 'Questions sur le don',
+  faq: [
+    { q: "Puis-je donner depuis l'étranger ?", a: 'Oui, par carte bancaire.' },
+    { q: 'Aurai-je un reçu ?', a: 'Oui, dès que le paiement est confirmé.' },
+    { q: "Pourquoi l'orphelinat n'est-il pas nommé ?", a: 'Pour protéger les enfants.' },
+    { q: "Je ne peux pas donner d'argent, que faire ?", a: 'Donner du matériel, ou partager cette page autour de vous.' },
+  ],
+  close: { title: 'Une chaise est prête. Aidez-nous à y mettre un ordinateur.', share: 'Partager sur WhatsApp', message: 'Soutenez la Mission 01 d’Aurora Kidz Impact : ' },
+  footer: { text: "Une initiative d'Aurora Academy, Kinshasa.", page: 'La page', write: 'Nous écrire', site: 'Voir le site Aurora Kidz', language: 'English', photo: 'Photographie du fleuve : EdwinAlden.1995, Wikimedia Commons, CC BY-SA 4.0' },
+  form: {
+    step: 'Étape {n} sur {total}', titles: { amount: 'Votre don', phone: 'Votre numéro', person: 'Pour votre reçu' },
+    method: 'Moyen de paiement', mobile: 'Mobile money', card: 'Carte bancaire',
+    mobileHint: 'Airtel Money, Orange Money, M-Pesa ou Afrimoney, en francs congolais.', cardHint: "Visa ou Mastercard, en dollars, depuis n'importe quel pays.",
+    amount: 'Montant du don', custom: 'Autre montant', phone: 'Le numéro qui recevra la demande de paiement', network: 'Réseau mobile money',
+    netAsk: 'Votre réseau sera reconnu à partir du numéro, ou choisissez-le ci-dessous.', netFound: 'Réseau reconnu : {network}. Pas le bon ? Changez-le ci-dessous.', netChosen: 'Réseau choisi : {network}.',
+    firstName: 'Prénom', lastName: 'Nom', email: 'E-mail, pour le reçu', cite: 'Citer mon nom parmi les donateurs', citeNote: 'Prénom et initiale du nom, jamais le montant',
+    yourGift: 'Votre don', fees: 'Frais {network}, environ {percent} %', debited: 'Débité sur votre compte, environ', feesUnknown: "Des frais de paiement d'environ 5 % s'ajoutent au don.",
+    back: 'Étape précédente', next: 'Continuer', submit: 'Donner {amount}', submitCard: 'Payer par carte', sending: 'Envoi de la demande…', opening: 'Ouverture du paiement…',
+    noteAmount: 'Votre don : {amount}', notePhone: 'Étape suivante : votre reçu.', noteMobile: 'Vous validerez sur votre téléphone avec votre code secret, que nous ne voyons jamais.', noteCard: 'Paiement traité par SasPay. Nous ne voyons jamais votre numéro de carte.',
+    waitTitle: 'Regardez votre téléphone', waitText: 'Une demande de paiement de {amount}, frais en plus, a été envoyée au {phone}. Validez-la avec votre code secret {network}.', waiting: 'En attente de votre validation…',
+    change: 'Modifier mon don', paidTitle: 'Merci {name} !', paidText: 'Votre don de {amount} est confirmé.', cited: 'Votre nom figurera parmi les donateurs.', anonymous: 'Votre don reste anonyme.', receipt: 'Voir mon reçu',
+    failedTitle: "Le paiement n'a pas abouti", failedText: 'Il a été refusé, annulé, ou le solde était insuffisant. Vous pouvez réessayer.', retry: 'Réessayer',
+    slowTitle: 'Pas encore de confirmation', slowText: "Si vous avez validé, votre don sera pris en compte dès que l'opérateur le confirmera.", follow: 'Suivre mon paiement',
+    sandbox: 'Mode test : aucun argent réel ne sera débité.', closed: 'Le paiement en ligne de la Mission 01 n’est pas ouvert pour le moment. Écrivez-nous et nous vous indiquerons comment donner.', contact: 'Nous écrire pour donner', mailSubject: 'Don à la Mission 01',
+    errors: {
+      amount: 'Choisissez un montant entre {min} et {max}.', name: 'Indiquez votre prénom et votre nom.', email: 'Cette adresse e-mail semble incomplète, par exemple nom@exemple.cd.',
+      phone: 'Il manque des chiffres : un numéro congolais en compte 9 après +243, par exemple 81 234 5678.', network: 'Choisissez votre réseau mobile money, ou un autre si celui-ci est indisponible.',
+      limited: 'Trop de tentatives en peu de temps. Patientez dix minutes, puis réessayez. Si vous avez déjà validé un paiement, ne le refaites pas.',
+      unavailable: "Le paiement en ligne n'est pas ouvert. Écrivez-nous pour donner autrement.", busy: 'Beaucoup de paiements sont en cours. Patientez une minute, puis réessayez.', failed: "Le paiement n'a pas pu démarrer. Réessayez dans un instant ; si le problème continue, écrivez-nous.",
+    },
+  },
+}
+export type MissionPageTexts = typeof missionPage

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { photoUrl, photos, type PhotoKey } from '../content/photos'
 import { stats, statsArePlaceholders, type StatKey } from '../content/stats'
+import { missions } from '../content/tour'
 import type { Locale } from '../i18n/config'
 import type { Dictionary } from '../i18n/dictionaries'
 import { href, programIds, type ProgramId } from '../lib/site'
@@ -10,8 +11,10 @@ import { Accent, Eyebrow } from './ui'
 
 const programPhoto: Record<ProgramId, PhotoKey> = { bootcamp: 'headphones', impact: 'friends', schoollab: 'classroom' }
 
-/** The three program cards, each in its own colour. */
+/** The three program cards, each in its own colour. The Impact card names the tour's coming mission. */
 export function ProgramCards({ lang, dict }: { lang: Locale; dict: Dictionary }) {
+  const mission = missions.find((m) => m.status === 'preparing' || m.status === 'ongoing')
+  const t = dict.impactProgram.tour
   return (
     <div className="programmes">
       {programIds.map((id) => {
@@ -22,6 +25,12 @@ export function ProgramCards({ lang, dict }: { lang: Locale; dict: Dictionary })
             <h3>{p.name}</h3>
             <div className="accroche">{p.tagline}</div>
             <p>{p.card}</p>
+            {id === 'impact' && mission ? (
+              <span className="prochaine">
+                <i aria-hidden="true" />
+                {[`${t.mission} ${String(mission.number).padStart(2, '0')}`, mission.month?.[lang], mission.city].filter(Boolean).join(' · ')}
+              </span>
+            ) : null}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <div className="photo"><img src={photoUrl(programPhoto[id], 800, 620, id === 'impact')} alt="" loading="lazy" width={800} height={620} /></div>
           </Link>
@@ -38,13 +47,17 @@ type ProgramHeroProps = {
   title: string
   lede: string
   facts: string[]
-  photo: PhotoKey
-  imageAlt: string
+  photo?: PhotoKey
+  imageAlt?: string
+  /** Line above the title, e.g. who runs the program. */
+  kicker?: ReactNode
+  /** Replaces the photo in the arch; it brings its own `photo` class. */
+  visual?: ReactNode
   children: ReactNode
 }
 
 /** Coloured header of a program page, followed by the links to the two other programs. */
-export function ProgramHero({ lang, dict, id, title, lede, facts, photo, imageAlt, children }: ProgramHeroProps) {
+export function ProgramHero({ lang, dict, id, title, lede, facts, photo, imageAlt, kicker, visual, children }: ProgramHeroProps) {
   return (
     <>
       <div className={`hero-prog c-${id}`}>
@@ -54,13 +67,16 @@ export function ProgramHero({ lang, dict, id, title, lede, facts, photo, imageAl
               <nav className="fil" aria-label="Breadcrumb">
                 <Link href={href(lang, '/programs')}>{dict.common.breadcrumbPrograms}</Link> &nbsp;/&nbsp; {dict.programs[id].name}
               </nav>
+              {kicker ? <p className="signature">{kicker}</p> : null}
               <h1><Accent text={title} /></h1>
               <p className="lede">{lede}</p>
               <div className="faits">{facts.map((f) => <span key={f} className="puce">{f}</span>)}</div>
               <div className="cta">{children}</div>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <div className="photo"><img src={photoUrl(photo, 900, 1040, true)} alt={imageAlt} width={900} height={1040} fetchPriority="high" /></div>
+            {visual ?? (photo && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <div className="photo"><img src={photoUrl(photo, 900, 1040, true)} alt={imageAlt ?? ''} width={900} height={1040} fetchPriority="high" /></div>
+            ))}
           </div>
         </div>
       </div>

@@ -33,6 +33,18 @@ export const routes = [
 ] as const
 export type Route = (typeof routes)[number]
 
+/** Donation page of the current mission of the Impact tour (online payment through SasPay). */
+export const missionDonatePath = '/donate' satisfies Route
+
+/**
+ * false: only the donation page is open. Every other page shows "under construction" (its real file is
+ * kept aside as page.hidden.tsx) and the site's menu and footer are not sent. See AGENTS.md to reopen.
+ */
+export const siteOpen: boolean = false
+
+/** The pages visitors and search engines may find. */
+export const openRoutes: readonly Route[] = siteOpen ? routes : [missionDonatePath]
+
 export const programIds = ['bootcamp', 'impact', 'schoollab'] as const
 export type ProgramId = (typeof programIds)[number]
 
