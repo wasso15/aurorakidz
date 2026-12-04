@@ -1,13 +1,13 @@
 import type { MetadataRoute } from 'next'
 import { fr } from './i18n/fr'
-import { site } from './lib/site'
+import { missionDonatePath, site, siteOpen } from './lib/site'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: site.name,
     short_name: site.name,
     description: fr.meta.description,
-    start_url: '/',
+    start_url: siteOpen ? '/' : missionDonatePath,
     display: 'standalone',
     background_color: '#fbf6ee',
     theme_color: '#c8102e',

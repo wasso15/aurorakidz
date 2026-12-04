@@ -13,7 +13,13 @@ const movedPages: [from: string, to: string][] = [
 
 const nextConfig: NextConfig = {
   async redirects() {
-    return movedPages.map(([source, destination]) => ({ source, destination, permanent: true }))
+    return [
+      ...movedPages.map(([source, destination]) => ({ source, destination, permanent: true })),
+      // first address of the donation page (a card payment in progress may come back to it)
+      ...['/:lang(fr|en)', ''].flatMap((lang) => ['', '/thanks'].map((end) => ({
+        source: `${lang}/donate/mission${end}`, destination: `${lang && '/:lang'}/donate${end}`, permanent: false,
+      }))),
+    ]
   },
 }
 

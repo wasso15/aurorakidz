@@ -4,13 +4,15 @@ import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { Footer } from '../components/Footer'
 import { MobileBar } from '../components/MobileBar'
+import { Motion } from '../components/Motion'
 import { Navbar } from '../components/Navbar'
+import { SiteChrome } from '../components/SiteChrome'
 import { JsonLd } from '../components/ui'
 import { isLocale, locales } from '../i18n/config'
 import { getDictionary } from '../i18n/dictionaries'
 import { campaignFlagScript } from '../lib/campaign'
 import { organizationJsonLd } from '../lib/seo'
-import { contactLink, href, programIds, site } from '../lib/site'
+import { contactLink, href, programIds, site, siteOpen } from '../lib/site'
 import '../globals.css'
 
 const bricolage = Bricolage_Grotesque({ subsets: ['latin'], axes: ['opsz'], variable: '--font-bricolage', display: 'swap' })
@@ -20,8 +22,7 @@ const instrument = Instrument_Serif({ subsets: ['latin'], weight: '400', style: 
 
 type Props = { children: ReactNode; params: Promise<{ lang: string }> }
 
-// one static version of every page per language; any other prefix is a 404
-export const dynamicParams = false
+// one static version of every page per language; any other prefix is a 404 (below)
 export const generateStaticParams = () => locales.map((lang) => ({ lang }))
 
 export async function generateMetadata({ params }: Pick<Props, 'params'>): Promise<Metadata> {
@@ -53,9 +54,9 @@ export default async function RootLayout({ children, params }: Props) {
     <html lang={lang} className={`${bricolage.variable} ${poppins.variable} ${instrument.variable}`} suppressHydrationWarning>
       <body>
         {/* before anything is painted: tells the page whether a campaign is on today (see app/lib/campaign.ts) */}
-        {campaignFlagScript && <script dangerouslySetInnerHTML={{ __html: campaignFlagScript }} />}
+        {siteOpen && campaignFlagScript && <script dangerouslySetInnerHTML={{ __html: campaignFlagScript }} />}
         <a className="skip" href="#content">{c.skip}</a>
-        <Navbar
+        {siteOpen ? <SiteChrome><Navbar
           lang={lang}
           labels={{ ...dict.nav, ...c }}
           announcement={{ ...dict.announcement, href: href(lang, '/programs/bootcamp') }}
@@ -63,9 +64,9 @@ export default async function RootLayout({ children, params }: Props) {
             const p = dict.programs[id]
             return { id, name: p.name, audience: p.audienceShort, tagline: p.tagline, short: p.short.toLowerCase() }
           })}
-        />
+        /></SiteChrome> : null}
         <main id="content">{children}</main>
-        <Footer lang={lang} dict={dict} />
+        {siteOpen ? <SiteChrome><Footer lang={lang} dict={dict} />
         <MobileBar
           lang={lang}
           labels={{
@@ -80,7 +81,8 @@ export default async function RootLayout({ children, params }: Props) {
           }}
           contactHref={site.whatsapp ? contactLink('') : `mailto:${site.email}`}
           hasWhatsApp={Boolean(site.whatsapp)}
-        />
+        /></SiteChrome> : null}
+        <Motion />
         <JsonLd data={organizationJsonLd(lang)} />
       </body>
     </html>
