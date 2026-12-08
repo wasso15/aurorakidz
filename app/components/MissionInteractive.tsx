@@ -4,7 +4,8 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { youtubeEmbed, youtubeWatch } from '../lib/youtube'
 
 /** Opens a YouTube video in a dialog (the player is loaded only then), with a link to it on YouTube in case it does not play here. */
-export function VideoButton({ youtube, title, closeLabel, youtubeLabel, className, children }: { youtube: string; title: string; closeLabel: string; youtubeLabel: string; className: string; children: ReactNode }) {
+/** `upright`: a YouTube Short (9:16), played in a tall window. */
+export function VideoButton({ youtube, title, closeLabel, youtubeLabel, upright = false, className, children }: { youtube: string; title: string; closeLabel: string; youtubeLabel: string; upright?: boolean; className: string; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
   return (
@@ -17,10 +18,10 @@ export function VideoButton({ youtube, title, closeLabel, youtubeLabel, classNam
         setOpen(true)
         dialog.current?.showModal()
       }}>{children}</button>
-      <dialog ref={dialog} className="m-video" aria-label={title} onClose={() => setOpen(false)}>
+      <dialog ref={dialog} className={upright ? 'm-video debout' : 'm-video'} aria-label={title} onClose={() => setOpen(false)}>
         <div className="m-video-barre">
           <button type="button" onClick={() => dialog.current?.close()}>{closeLabel}</button>
-          <a href={youtubeWatch(youtube)} target="_blank" rel="noopener noreferrer">{youtubeLabel}</a>
+          <a href={youtubeWatch(youtube, upright)} target="_blank" rel="noopener noreferrer">{youtubeLabel}</a>
         </div>
         {open ? <iframe src={youtubeEmbed(youtube)} referrerPolicy="strict-origin-when-cross-origin" title={title} allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /> : null}
       </dialog>

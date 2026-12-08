@@ -31,9 +31,14 @@ export const missionPage = {
     ],
   },
   donate: {
-    title: 'Je soutiens la Mission 01', text: 'Faites votre don en trois étapes.', textVideo: 'Regardez la vidéo, puis faites votre don en trois étapes.',
-    videoTitle: 'Le besoin, expliqué', videoText: 'Ce qui manque, et ce que votre don change.', play: 'Lire la vidéo', videoSoon: 'Vidéo bientôt disponible', onYoutube: 'Regarder sur YouTube ↗', close: 'Fermer la vidéo',
-    total: 'Total', report: "Rapport des dépenses publié en janvier 2027. Si la collecte dépasse l'objectif, le surplus va à la prochaine mission Impact.",
+    title: 'Je soutiens *la Mission 01.*', text: 'Faites votre don en trois étapes, par mobile money ou par carte.', textVideo: 'Regardez la vidéo, puis faites votre don en trois étapes, par mobile money ou par carte.',
+    videoTitle: 'Le besoin, expliqué', videoTag: 'Vidéo', videoCaption: '24 enfants découvrent le numérique le 26 décembre.', play: 'Lire la vidéo', videoSoon: 'Vidéo bientôt disponible', onYoutube: 'Regarder sur YouTube ↗', close: 'Fermer la vidéo',
+    total: 'Total', trustLabel: 'Ce qu’il faut savoir avant de donner',
+    trust: [
+      { title: 'Frais annoncés avant', text: 'Environ 5 % selon le réseau, affichés avant de valider.' },
+      { title: 'Validé sur votre téléphone', text: 'Avec votre code secret, que nous ne voyons jamais.' },
+      { title: 'Rapport en janvier 2027', text: 'Le surplus éventuel va à la prochaine mission Impact.' },
+    ],
   },
   items: {
     title: 'Donner du matériel', text: 'Un ordinateur qui ne sert plus chez vous peut servir à deux enfants pendant six jours. Voici ce qui nous manque encore.',

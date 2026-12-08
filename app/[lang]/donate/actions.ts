@@ -13,7 +13,7 @@ import {
   verifyPayment, writeDonationRef, type DonationRef,
 } from '../../lib/saspay'
 import { mayCheckPayment, mayStartPayment } from '../../lib/rateLimit'
-import { missionDonatePath } from '../../lib/site'
+import { missionDonatePath, site } from '../../lib/site'
 
 export type DonationError = 'amount' | 'name' | 'email' | 'phone' | 'network' | 'unavailable' | 'busy' | 'limited' | 'failed'
 /** `waiting`: the request is on the donor's phone; `attempt` tells one attempt from the next. */
@@ -61,7 +61,9 @@ export async function startMissionDonation(lang: string, _previous: DonationStat
   const firstName = text(data, 'firstName').replace(/\s+/g, ' ')
   const lastName = text(data, 'lastName').replace(/\s+/g, ' ')
   if (firstName.length < 1 || lastName.length < 1 || firstName.length > 60 || lastName.length > 60) return { error: 'name' }
-  const email = text(data, 'email')
+  // SasPay asks an email for every payment. By card the donor gives theirs (receipt, attempt limits);
+  // by mobile money none is asked, and SASPAY_CUSTOMER_EMAIL (else the site's address) is sent in its place.
+  const email = method === 'card' ? text(data, 'email') : process.env.SASPAY_CUSTOMER_EMAIL?.trim() || site.email
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) return { error: 'email' }
 
   const mission = currentMission()

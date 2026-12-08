@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation'
 import { missionNumber } from '../../components/MissionDetails'
 import { MissionDonationForm } from '../../components/MissionDonationForm'
 import { MissionDays, VideoButton } from '../../components/MissionInteractive'
-import { JsonLd } from '../../components/ui'
+import { Accent, JsonLd } from '../../components/ui'
 import { missionPage as facts } from '../../content/missionPage'
 import { currentMission, film, missionDonation, missionPaymentPattern } from '../../content/tour'
 import { isLocale } from '../../i18n/config'
@@ -14,6 +14,14 @@ import { activeNetworks, missionTotals, payinFees, saspayEnabled, saspaySandbox 
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata } from '../../lib/seo'
 import { absoluteUrl, contactLink, href, mailto, missionDonatePath, site, siteOpen } from '../../lib/site'
 import './mission.css'
+
+/** Icons of the three points under the donation form: fees, phone, report. */
+const trustIcon = (path: React.ReactNode) => <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{path}</svg>
+const trustIcons = [
+  trustIcon(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
+  trustIcon(<><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 17h2" /></>),
+  trustIcon(<><path d="M6 3h9l3 3v15H6z" /><path d="M9 11h6M9 15h6" /></>),
+]
 
 type Props = { params: Promise<{ lang: string }> }
 
@@ -151,26 +159,33 @@ export default async function MissionDonatePage({ params }: Props) {
       </section>
 
       <section className="m-don" id="donner">
-        <div className="m-wrap m-don-grille">
-          <div>
-            <h2>{t.donate.title}</h2>
-            <p className="m-chapo">{facts.videos.need ? t.donate.textVideo : t.donate.text}</p>
-            <div className="m-besoin">
-              <Image src="/mission/film.jpg" alt="" fill sizes="460px" />
-              {facts.videos.need ? <VideoButton className="m-ouvrir" youtube={facts.videos.need} title={`${t.donate.play} : ${t.donate.videoTitle}`} closeLabel={t.donate.close} youtubeLabel={t.donate.onYoutube}><i><Play /></i></VideoButton> : null}
-              <p><b>{t.donate.videoTitle}</b>{t.donate.videoText}{facts.videos.need ? null : <small>{t.donate.videoSoon}</small>}</p>
-            </div>
-            <div className="m-budget" id="budget">
+        <div className="m-wrap">
+          <h2><Accent text={t.donate.title} /></h2>
+          <p className="m-chapo">{facts.videos.need ? t.donate.textVideo : t.donate.text}</p>
+          <div className="m-don-grille">
+            {facts.videos.need ? (
+              <VideoButton className="m-short" upright youtube={facts.videos.need} title={`${t.donate.play} : ${t.donate.videoTitle}`} closeLabel={t.donate.close} youtubeLabel={t.donate.onYoutube}>
+                <Image src="/mission/short-besoin.jpg" alt="" fill sizes="340px" />
+                <span className="m-short-tag">{t.donate.videoTag}</span>
+                <i><Play /></i>
+                <span className="m-short-texte"><b>{t.donate.videoTitle}</b>{t.donate.videoCaption}</span>
+              </VideoButton>
+            ) : null}
+            <div className="m-don-col">
+              <MissionDonationForm lang={lang} labels={t.form} config={config} enabled={open} sandbox={saspaySandbox} mailto={mailto(t.form.mailSubject)} thanksHref={`${href(lang, missionDonatePath)}/thanks`} fees={feeTiers} />
+              <ul className="m-garanties" aria-label={t.donate.trustLabel}>
+                {t.donate.trust.map((item, i) => <li key={item.title}>{trustIcons[i]}<span><b>{item.title}</b>{item.text}</span></li>)}
+              </ul>
               {facts.budget.length ? (
-                <ul>
-                  {facts.budget.map((b) => <li key={b.label.fr}><span>{b.label[lang]}</span><b>{money(b.usd)}</b></li>)}
-                  <li><b>{t.donate.total}</b><b>{money(facts.budget.reduce((sum, b) => sum + b.usd, 0))}</b></li>
-                </ul>
+                <div className="m-budget" id="budget">
+                  <ul>
+                    {facts.budget.map((b) => <li key={b.label.fr}><span>{b.label[lang]}</span><b>{money(b.usd)}</b></li>)}
+                    <li><b>{t.donate.total}</b><b>{money(facts.budget.reduce((sum, b) => sum + b.usd, 0))}</b></li>
+                  </ul>
+                </div>
               ) : null}
-              <p>{t.donate.report}</p>
             </div>
           </div>
-          <MissionDonationForm lang={lang} labels={t.form} config={config} enabled={open} sandbox={saspaySandbox} mailto={mailto(t.form.mailSubject)} thanksHref={`${href(lang, missionDonatePath)}/thanks`} fees={feeTiers} />
         </div>
       </section>
 
