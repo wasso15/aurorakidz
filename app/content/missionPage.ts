@@ -14,8 +14,8 @@ export const missionPage = {
   offlineUsd: 0,
   /** Budget lines, in US dollars: { label: { fr: 'Projecteur', en: 'Projector' }, usd: 150 }. */
   budget: [] as { label: { fr: string; en: string }; usd: number }[],
-  /** YouTube ids. The film's own id is in tour.ts. */
-  videos: { need: '', selection: ['', '', '', ''] },
+  /** YouTube ids. The film's own id is in tour.ts. `need` is a Short: played upright. */
+  videos: { need: 'GsRAma1xg0Y', selection: ['', '', '', ''] },
   /** Equipment received and needed, shown once `needed` is set. */
   equipment: [
     { received: 0, needed: null as number | null },

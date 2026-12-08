@@ -33,9 +33,14 @@ export const missionPage: MissionPageTexts = {
     ],
   },
   donate: {
-    title: 'I support Mission 01', text: 'Make your donation in three steps.', textVideo: 'Watch the video, then make your donation in three steps.',
-    videoTitle: 'The need, explained', videoText: 'What is missing, and what your donation changes.', play: 'Play the video', videoSoon: 'Video coming soon', onYoutube: 'Watch on YouTube ↗', close: 'Close the video',
-    total: 'Total', report: 'Spending report published in January 2027. If more than the goal is raised, the surplus goes to the next Impact mission.',
+    title: 'I support *Mission 01.*', text: 'Make your donation in three steps, by mobile money or by card.', textVideo: 'Watch the video, then make your donation in three steps, by mobile money or by card.',
+    videoTitle: 'The need, explained', videoTag: 'Video', videoCaption: '24 children discover digital skills on 26 December.', play: 'Play the video', videoSoon: 'Video coming soon', onYoutube: 'Watch on YouTube ↗', close: 'Close the video',
+    total: 'Total', trustLabel: 'Good to know before you give',
+    trust: [
+      { title: 'Fees shown first', text: 'About 5% depending on the network, shown before you confirm.' },
+      { title: 'Confirmed on your phone', text: 'With your secret code, which we never see.' },
+      { title: 'Report in January 2027', text: 'Any surplus goes to the next Impact mission.' },
+    ],
   },
   items: {
     title: 'Give equipment', text: 'A computer you no longer use can serve two children for six days. Here is what we still need.',

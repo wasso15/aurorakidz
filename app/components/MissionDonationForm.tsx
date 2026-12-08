@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from 'react'
 import { checkMissionPayment, startMissionDonation, type DonationError, type DonationState, type PaymentCheck } from '../[lang]/donate/actions'
 import type { missionDonation as Config, PaymentMethod } from '../content/tour'
@@ -15,13 +16,16 @@ type Step = 'amount' | 'phone' | 'person'
 const pollEvery = 4
 const pollFor = 180
 
-/** First two digits of the numbers of each network, its initials and colour. */
-const brands: Record<string, { initials: string; color: string; prefixes: string[] }> = {
-  airtel_cd: { initials: 'AM', color: '#e4002b', prefixes: ['97', '98', '99'] },
-  orange_cd: { initials: 'OM', color: '#ff7900', prefixes: ['84', '85', '89'] },
-  vodacom_cd: { initials: 'MP', color: '#1f8a4c', prefixes: ['81', '82', '83'] },
-  afrimoney_cd: { initials: 'AF', color: '#6d2c91', prefixes: ['90'] },
+/** First two digits of the numbers of each network, and its logo (public/mission). */
+const brands: Record<string, { logo: string; prefixes: string[] }> = {
+  airtel_cd: { logo: '/mission/airtel.png', prefixes: ['97', '98', '99'] },
+  orange_cd: { logo: '/mission/orange.png', prefixes: ['84', '85', '89'] },
+  vodacom_cd: { logo: '/mission/mpesa.png', prefixes: ['81', '82', '83'] },
+  afrimoney_cd: { logo: '/mission/afrimoney.png', prefixes: ['90'] },
 }
+
+/** A network's logo; its name is always written next to it, so the picture says nothing more. */
+const Logo = ({ code, size }: { code: string; size: number }) => (brands[code] ? <Image className="fd-logo" src={brands[code].logo} alt="" width={size} height={size} /> : null)
 
 const showPhone = (d: string) => [d.slice(0, 2), d.slice(2, 5), d.slice(5, 9)].filter(Boolean).join(' ')
 const stepOf: Partial<Record<DonationError, Step>> = { amount: 'amount', phone: 'phone', network: 'phone', name: 'person', email: 'person' }
@@ -115,7 +119,8 @@ export function MissionDonationForm({ lang, labels: t, config, enabled, sandbox,
     if (step === 'amount') return chosen >= rules.min && chosen <= rules.max ? '' : 'amount'
     if (step === 'phone') return !/^[1-9]\d{8}$/.test(phone) ? 'phone' : network ? '' : 'network'
     if (!first.trim() || !last.trim()) return 'name'
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? '' : 'email'
+    // by mobile money no email is asked (see actions.ts)
+    return mobile || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? '' : 'email'
   }
 
   function forward() {
@@ -128,7 +133,7 @@ export function MissionDonationForm({ lang, labels: t, config, enabled, sandbox,
     if (busy.current) return
     busy.current = true
     const data = new FormData()
-    const values = { method, amount: String(chosen), firstName: first, lastName: last, email, cite: cite ? 'yes' : 'no', attempt: crypto.randomUUID(), ...(mobile ? { phone: `+243${phone}`, network: network?.code ?? '' } : {}) }
+    const values = { method, amount: String(chosen), firstName: first, lastName: last, email: mobile ? '' : email, cite: cite ? 'yes' : 'no', attempt: crypto.randomUUID(), ...(mobile ? { phone: `+243${phone}`, network: network?.code ?? '' } : {}) }
     for (const [key, value] of Object.entries(values)) data.set(key, value)
     startTransition(() => send(data))
   }
@@ -188,13 +193,13 @@ export function MissionDonationForm({ lang, labels: t, config, enabled, sandbox,
           <div className="fd-tel">
             <span>+243</span>
             <input id="fd-tel" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="81 234 5678" aria-invalid={bad('phone')} aria-describedby={error ? 'fd-erreur' : undefined} value={showPhone(phone)} onChange={(e) => typePhone(e.target.value)} />
-            {network ? <em><i style={{ background: brands[network.code]?.color }} aria-hidden="true">{brands[network.code]?.initials}</i>{name}</em> : null}
+            {network ? <em><Logo code={network.code} size={28} />{name}</em> : null}
           </div>
           <p className="fd-aide" aria-live="polite">{(picked && network ? t.netChosen : network ? t.netFound : t.netAsk).replace('{network}', name)}</p>
           <div className="fd-quatre" role="group" aria-label={t.network}>
             {networks.map((n) => (
               <button key={n.code} type="button" className="fd-reseau" aria-pressed={network?.code === n.code} onClick={() => { setPicked(n.code); if (error === 'network') setError('') }}>
-                <i style={{ background: brands[n.code]?.color }} aria-hidden="true">{brands[n.code]?.initials}</i>{n.name}
+                <Logo code={n.code} size={40} />{n.name}
               </button>
             ))}
           </div>
@@ -204,7 +209,7 @@ export function MissionDonationForm({ lang, labels: t, config, enabled, sandbox,
           <div className="fd-deux">
             <label className="fd-champ"><span>{t.firstName}</span><input autoComplete="given-name" maxLength={60} aria-invalid={badFirst} aria-describedby={error ? 'fd-erreur' : undefined} value={first} onChange={(e) => { setFirst(e.target.value); setError('') }} /></label>
             <label className="fd-champ"><span>{t.lastName}</span><input autoComplete="family-name" maxLength={60} aria-invalid={badLast} aria-describedby={error ? 'fd-erreur' : undefined} value={last} onChange={(e) => { setLast(e.target.value); setError('') }} /></label>
-            <label className="fd-champ large"><span>{t.email}</span><input type="email" autoComplete="email" maxLength={254} aria-invalid={bad('email')} aria-describedby={error ? 'fd-erreur' : undefined} value={email} onChange={(e) => { setEmail(e.target.value); setError('') }} /></label>
+            {mobile ? null : <label className="fd-champ large"><span>{t.email}</span><input type="email" autoComplete="email" maxLength={254} aria-invalid={bad('email')} aria-describedby={error ? 'fd-erreur' : undefined} value={email} onChange={(e) => { setEmail(e.target.value); setError('') }} /></label>}
           </div>
           <button type="button" role="switch" aria-checked={cite} className="fd-citer" onClick={() => setCite(!cite)}><span><b>{t.cite}</b>{t.citeNote}</span><i aria-hidden="true" /></button>
           <div className="fd-recap">

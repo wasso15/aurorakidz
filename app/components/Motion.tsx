@@ -10,7 +10,7 @@ const spring = 'linear(0, .009, .035, .078 4%, .214 8%, .42 13%, .59 18%, .73 24
 const blocks = [
   'main h2', 'main .entete', 'main .cartes > *', 'main .bento > *', 'main .programmes > *', 'main .etapes > *', 'main .chiffres > *',
   'main .session', 'main .don', 'main .formulaire', 'main .bande', 'main .faq > *', 'main .fiche-article',
-  '.m-mosaique > *', '.m-jours', '.m-besoin', '.m-don-grille > .fd', '.m-materiel li', '.m-choix ol', '.page-mission details', '.m-appel .m-cta',
+  '.m-mosaique > *', '.m-jours', '.m-short', '.m-don-col > .fd', '.m-garanties', '.m-materiel li', '.m-choix ol', '.page-mission details', '.m-appel .m-cta',
 ].join(',')
 
 /**
