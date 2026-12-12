@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Bricolage_Grotesque, Instrument_Serif, Poppins } from 'next/font/google'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
+import { Analytics } from '@vercel/analytics/next'
 import { Footer } from '../components/Footer'
 import { MobileBar } from '../components/MobileBar'
 import { Motion } from '../components/Motion'
@@ -84,6 +85,7 @@ export default async function RootLayout({ children, params }: Props) {
         /></SiteChrome> : null}
         <Motion />
         <JsonLd data={organizationJsonLd(lang)} />
+        <Analytics />
       </body>
     </html>
   )
