@@ -23,6 +23,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // pages only: skip Next.js internals, API routes (SasPay webhook) and files (icon.svg, robots.txt, images…)
-  matcher: ['/((?!_next|api/|.*\\..*).*)'],
+  // pages only: skip Next.js internals, API routes (SasPay webhook), /admin (no language) and files (icon.svg, robots.txt, images…)
+  matcher: ['/((?!_next|api/|admin(?:/|$)|.*\\..*).*)'],
 }

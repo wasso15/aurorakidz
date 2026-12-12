@@ -41,9 +41,11 @@ const cardIcon = 'M5 5h14a2.5 2.5 0 0 1 2.5 2.5v9A2.5 2.5 0 0 1 19 19H5a2.5 2.5 
  * arrives on the donor's phone and the form waits for the confirmation. Card (US dollars): the server
  * opens the SasPay payment page. Each step is checked here, and everything again on the server.
  */
-export function MissionDonationForm({ lang, labels: t, config, enabled, sandbox, mailto, thanksHref, fees }: {
+export function MissionDonationForm({ lang, labels: t, config, enabled, sandbox, mailto, thanksHref, fees, cdfPerUsd = null }: {
   lang: string; labels: Labels; config: { mobile: Rules; card: (typeof Config)['card'] }
   enabled: boolean; sandbox: boolean; mailto: string; thanksHref: string; fees: Record<string, FeeTier[]> | null
+  /** Francs for one dollar: amounts in francs also show their value in dollars. Display only. */
+  cdfPerUsd?: number | null
 }) {
   const [state, send, pending] = useActionState<DonationState, FormData>(startMissionDonation.bind(null, lang), {})
   const [method, setMethod] = useState<PaymentMethod>('mobile')
@@ -81,6 +83,10 @@ export function MissionDonationForm({ lang, labels: t, config, enabled, sandbox,
   useEffect(() => { if (moved.current) heading.current?.focus() }, [index])
 
   const rules = config[method]
+  // ≈ value in dollars of an amount in francs, rounded to the dollar from 10 $ up
+  const inUsd = (n: number) => mobile && cdfPerUsd && n > 0
+    ? '≈ ' + new Intl.NumberFormat(lang, { style: 'currency', currency: 'USD', maximumFractionDigits: n / cdfPerUsd < 10 ? 2 : 0, minimumFractionDigits: 0 }).format(n / cdfPerUsd)
+    : ''
   const money = (n: number) => new Intl.NumberFormat(lang, { style: 'currency', currency: rules.currency, minimumFractionDigits: 0, maximumFractionDigits: mobile ? 0 : 2 }).format(n)
   const chosen = custom ? Number(custom) : amount
   const networks = config.mobile.networks
@@ -179,13 +185,14 @@ export function MissionDonationForm({ lang, labels: t, config, enabled, sandbox,
           <p className="fd-aide centre-txt">{mobile ? t.mobileHint : t.cardHint}</p>
           <div className="fd-quatre" role="group" aria-label={t.amount}>
             {rules.amounts.map((a) => (
-              <button key={a} type="button" className="fd-montant" aria-pressed={!custom && amount === a} onClick={() => { setAmount(a); setCustom(''); setError('') }}>{money(a)}</button>
+              <button key={a} type="button" className="fd-montant" aria-pressed={!custom && amount === a} onClick={() => { setAmount(a); setCustom(''); setError('') }}>{money(a)}{inUsd(a) ? <small>{inUsd(a)}</small> : null}</button>
             ))}
           </div>
           <label className="fd-libre">
             <input inputMode="numeric" autoComplete="off" aria-label={t.custom} placeholder={t.custom} aria-invalid={bad('amount')} aria-describedby={error ? 'fd-erreur' : undefined} value={custom ? new Intl.NumberFormat(lang).format(Number(custom)) : ''} onChange={(e) => { setCustom(e.target.value.replace(/\D/g, '').slice(0, 9)); setError('') }} />
             <b>{rules.currency}</b>
           </label>
+          {custom && inUsd(Number(custom)) ? <p className="fd-aide centre-txt fd-usd">{inUsd(Number(custom))}</p> : null}
         </>
       ) : step === 'phone' ? (
         <>

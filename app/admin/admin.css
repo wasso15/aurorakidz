@@ -1,0 +1,141 @@
+/* /admin: the team's donation screen. Its own styles, apart from the site's. */
+
+.ad {
+  --carmin: #c8102e;
+  --nuit: #14112b;
+  --encre: #17152b;
+  --gris: #5f5c72;
+  --creme: #fbf6ee;
+  --trait: #e7dfd2;
+  --vert: #1f7a4d;
+  --ambre: #a35f00;
+  margin: 0;
+  background: var(--creme);
+  color: var(--encre);
+  font: 15px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.ad *, .ad *::before, .ad *::after { box-sizing: border-box; }
+.ad h1, .ad h2 { margin: 0; line-height: 1.2; letter-spacing: -0.01em; }
+.ad code { font-size: 13px; background: #f1ebe1; padding: 1px 6px; border-radius: 6px; }
+
+.ad-page { max-width: 1180px; margin: 0 auto; padding: 32px 24px 64px; display: grid; gap: 20px; }
+/* grid items may shrink below their content: the table scrolls inside its card */
+.ad-page > * { min-width: 0; }
+.ad-etroit { max-width: 460px; padding-top: 12vh; }
+
+.ad-carte { background: #fff; border: 1px solid var(--trait); border-radius: 16px; padding: 22px 24px; }
+.ad-carte h2 { font-size: 15px; font-weight: 600; }
+.ad-aide { color: var(--gris); font-size: 13px; margin: 6px 0 0; }
+
+/* header */
+.ad-tete { display: flex; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+.ad-tete > div { margin-right: auto; }
+.ad-sur { margin: 0 0 4px; color: var(--carmin); font-weight: 600; font-size: 13px; }
+.ad-tete h1 { font-size: 30px; }
+.ad-missions, .ad-filtres { display: flex; gap: 4px; flex-wrap: wrap; }
+.ad-missions a, .ad-filtres a {
+  padding: 6px 12px; border-radius: 999px; color: var(--gris); text-decoration: none; font-size: 14px;
+}
+.ad-missions a:hover, .ad-filtres a:hover { background: #f1ebe1; color: var(--encre); }
+.ad-missions a.actif, .ad-filtres a.actif { background: var(--nuit); color: #fff; }
+.ad-lien { background: none; border: 0; padding: 6px 0; color: var(--gris); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
+.ad-lien:hover { color: var(--encre); }
+
+/* figures */
+.ad-chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.ad-somme { margin: 10px 0 0; display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
+.ad-somme span:first-child { font-size: 24px; font-weight: 700; }
+.ad-somme span + span { font-size: 18px; font-weight: 600; color: var(--gris); }
+.ad-total { background: var(--nuit); border-color: var(--nuit); color: #fff; }
+.ad-total .ad-aide, .ad-total .ad-somme span + span { color: #c9c5dc; }
+
+/* tools */
+.ad-outils { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+.ad-sync { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.ad-bouton {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px;
+  border-radius: 999px; border: 1.5px solid var(--carmin); background: var(--carmin); color: #fff;
+  font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color .15s, color .15s;
+}
+.ad-bouton:hover { background: #9a0c24; border-color: #9a0c24; }
+.ad-bouton:disabled { opacity: .6; cursor: progress; }
+.ad-ligne { background: #fff; color: var(--encre); border-color: var(--trait); }
+.ad-ligne:hover { background: #fff; border-color: var(--encre); color: var(--encre); }
+.ad-bouton:focus-visible, .ad-lien:focus-visible, .ad a:focus-visible, .ad-suppr:focus-visible { outline: 2px solid var(--carmin); outline-offset: 2px; }
+
+.ad-msg { margin: 0; font-size: 14px; padding: 10px 14px; border-radius: 10px; }
+.ad-erreur { background: #fdecee; color: #8c0b20; }
+.ad-ok { background: #e8f5ee; color: var(--vert); }
+
+/* forms */
+.ad label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--encre); }
+.ad label span { font-weight: 400; color: var(--gris); }
+.ad input:not([type=checkbox], [type=radio]), .ad select, .ad textarea {
+  width: 100%; min-height: 42px; padding: 8px 12px; border: 1.5px solid var(--trait); border-radius: 10px;
+  background: #fff; color: var(--encre); font: inherit; font-size: 15px; font-weight: 400;
+}
+.ad textarea { resize: vertical; }
+.ad input:focus, .ad select:focus, .ad textarea:focus { outline: none; border-color: var(--carmin); box-shadow: 0 0 0 3px rgba(200, 16, 46, .12); }
+.ad-login { display: grid; gap: 16px; }
+.ad-login h1 { font-size: 24px; }
+.ad-login p { margin: -8px 0 0; color: var(--gris); }
+.ad-ajout { display: grid; gap: 16px; }
+.ad-ajout .ad-aide { margin-top: -10px; }
+.ad-ajout .ad-bouton { justify-self: start; }
+.ad-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 16px; }
+.ad-large { grid-column: 1 / -1; }
+.ad label.ad-case { display: flex; align-items: center; gap: 10px; font-weight: 400; font-size: 14px; }
+.ad-case input { width: 18px; height: 18px; accent-color: var(--carmin); }
+
+/* list */
+.ad-carte.ad-liste { padding: 0; overflow: hidden; }
+.ad-liste-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 18px 24px; border-bottom: 1px solid var(--trait); }
+.ad-liste-tete h2 span { color: var(--gris); font-weight: 400; }
+.ad-vide { margin: 0; padding: 28px 24px; color: var(--gris); }
+.ad-tableau { overflow-x: auto; position: relative; }
+.ad table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ad th { text-align: left; font-size: 12px; font-weight: 600; color: var(--gris); padding: 10px 16px; background: #faf7f2; white-space: nowrap; }
+.ad td { padding: 12px 16px; border-top: 1px solid var(--trait); vertical-align: top; }
+.ad td small { display: block; color: var(--gris); font-size: 12px; margin-top: 2px; }
+.ad th:first-child, .ad td:first-child { padding-left: 24px; white-space: nowrap; }
+.ad-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+.ad-ref { max-width: 260px; overflow-wrap: anywhere; }
+.ad tr.st-failed td { color: var(--gris); }
+.ad tr.st-failed .ad-num { text-decoration: line-through; font-weight: 400; }
+.ad-gris { color: var(--gris); }
+.ad-pastille { margin-left: 8px; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: #f1ebe1; color: var(--gris); font-weight: 600; }
+.ad-statut { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+.ad-statut.paid { background: #e8f5ee; color: var(--vert); }
+.ad-statut.pending { background: #fff3dc; color: var(--ambre); }
+.ad-statut.failed { background: #f1ebe1; color: var(--gris); }
+.ad-suppr { background: none; border: 0; padding: 4px 0; color: var(--carmin); font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline; }
+.ad-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 860px) {
+  .ad-chiffres { grid-template-columns: 1fr; }
+  .ad-grille { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) {
+  .ad-page { padding: 20px 14px 48px; }
+  .ad-grille { grid-template-columns: 1fr; }
+  .ad-carte { padding: 18px; }
+}
+
+/* back-office bar, shared by every section */
+.ad-barre { background: var(--nuit); color: #fff; }
+.ad-barre-in { max-width: 1180px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.ad-marque { color: #fff; text-decoration: none; font-weight: 700; margin-right: auto; }
+.ad-marque span { font-weight: 400; color: #c9c5dc; margin-left: 6px; }
+.ad-barre nav { display: flex; gap: 4px; }
+.ad-barre nav a { padding: 6px 14px; border-radius: 999px; color: #c9c5dc; text-decoration: none; font-size: 14px; }
+.ad-barre nav a:hover { color: #fff; background: rgba(255, 255, 255, .08); }
+.ad-barre nav a.actif { background: #fff; color: var(--nuit); }
+.ad-barre .ad-lien { color: #c9c5dc; }
+.ad-barre .ad-lien:hover { color: #fff; }
+.ad-somme em { font-style: normal; font-size: 13px; color: var(--gris); margin-top: 4px; }
+.ad-total .ad-somme em { color: #c9c5dc; }
+.ad-deux { grid-template-columns: repeat(2, 1fr); }
+.ad-taux { max-width: 280px; }
+.ad-page > .ad-aide a { color: var(--carmin); }
+@media (max-width: 860px) { .ad-deux { grid-template-columns: 1fr; } }

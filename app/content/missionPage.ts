@@ -6,9 +6,9 @@
 export const missionPage = {
   /** The mission the texts speak of. Donations close by themselves once another mission is current. */
   mission: 1,
-  /** Amount to collect, in US dollars. Needed (with `cdfPerUsd`) for the percentage and the bar. */
+  /** Amount to collect, in US dollars. Needed for the percentage and the bar. */
   goalUsd: null as number | null,
-  /** Francs for one dollar, to add mobile money (CDF) and cards (USD) in the percentage. */
+  /** Francs for one dollar, a last resort: the rate comes from /admin (fixed) or the day's rate (app/lib/currency.ts). */
   cdfPerUsd: null as number | null,
   /** Money received outside the site (cash, transfers), in US dollars. */
   offlineUsd: 0,
