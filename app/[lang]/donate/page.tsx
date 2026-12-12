@@ -10,6 +10,8 @@ import { missionPage as facts } from '../../content/missionPage'
 import { currentMission, film, missionDonation, missionPaymentPattern } from '../../content/tour'
 import { isLocale } from '../../i18n/config'
 import { getDictionary } from '../../i18n/dictionaries'
+import { exchangeRate } from '../../lib/currency'
+import { manualTotals } from '../../lib/donations'
 import { activeNetworks, missionTotals, payinFees, saspayEnabled, saspaySandbox } from '../../lib/saspay'
 import { breadcrumbJsonLd, faqJsonLd, pageMetadata } from '../../lib/seo'
 import { absoluteUrl, contactLink, href, mailto, missionDonatePath, site, siteOpen } from '../../lib/site'
@@ -47,13 +49,17 @@ export default async function MissionDonatePage({ params }: Props) {
   const t = getDictionary(lang).missionPage
   const dict = getDictionary(lang)
 
-  const [raised, active, fees] = await Promise.all([
+  const [raised, offline, rate, active, fees] = await Promise.all([
     missionTotals({
       metadata: { program: 'impact', mission: String(facts.mission) },
       description: missionPaymentPattern(facts.mission),
       cardCurrency: missionDonation.card.currency,
       mobileCurrency: missionDonation.mobile.currency,
     }),
+    // donations received outside the site, typed in /admin
+    manualTotals(facts.mission),
+    // francs shown in dollars too (app/lib/currency.ts)
+    exchangeRate(),
     activeNetworks(),
     payinFees(missionDonation.mobile.country),
   ])
@@ -64,10 +70,11 @@ export default async function MissionDonatePage({ params }: Props) {
   const feeTiers = fees ? Object.fromEntries(networks.map((n) => [n.code, fees.get(n.code) ?? []])) : null
 
   const money = (n: number, currency = 'USD') => new Intl.NumberFormat(lang, { style: 'currency', currency, maximumFractionDigits: 0 }).format(n)
-  const usd = (raised?.totals.USD ?? 0) + facts.offlineUsd
-  const cdf = raised?.totals.CDF ?? 0
+  const usd = (raised?.totals.USD ?? 0) + (offline?.USD ?? 0) + facts.offlineUsd
+  const cdf = (raised?.totals.CDF ?? 0) + (offline?.CDF ?? 0)
   // one figure in dollars when the exchange rate is set, else one figure per currency
-  const inDollars = facts.cdfPerUsd ? usd + cdf / facts.cdfPerUsd : cdf ? null : usd
+  const inDollars = rate ? usd + cdf / rate.cdfPerUsd : cdf ? null : usd
+  const rateNote = rate && cdf ? t.stats.rate.replace('{rate}', new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(rate.cdfPerUsd)) : ''
   const received = !raised ? '—' : inDollars !== null ? money(inDollars) : [money(cdf, 'CDF'), usd ? money(usd) : ''].filter(Boolean).join(' + ')
   const goal = facts.goalUsd
   const percent = raised && goal && inDollars !== null ? Math.min(100, (inDollars / goal) * 100) : null
@@ -123,6 +130,7 @@ export default async function MissionDonatePage({ params }: Props) {
                 <p>{t.stats.raised}</p>
                 <b className={received.length > 10 ? 'long' : undefined}>{received}</b>
                 {goal ? <p>{t.hero.of} <strong>{money(goal)}</strong> {t.stats.toEquip}</p> : null}
+                {rateNote ? <p className="m-taux">{rateNote}</p> : null}
                 <a className="m-btn m-creme" href="#donner">{t.stats.cta}</a>
               </div>
             </div>
@@ -172,7 +180,7 @@ export default async function MissionDonatePage({ params }: Props) {
               </VideoButton>
             ) : null}
             <div className="m-don-col">
-              <MissionDonationForm lang={lang} labels={t.form} config={config} enabled={open} sandbox={saspaySandbox} mailto={mailto(t.form.mailSubject)} thanksHref={`${href(lang, missionDonatePath)}/thanks`} fees={feeTiers} />
+              <MissionDonationForm lang={lang} labels={t.form} config={config} enabled={open} sandbox={saspaySandbox} mailto={mailto(t.form.mailSubject)} thanksHref={`${href(lang, missionDonatePath)}/thanks`} fees={feeTiers} cdfPerUsd={rate?.cdfPerUsd ?? null} />
               <ul className="m-garanties" aria-label={t.donate.trustLabel}>
                 {t.donate.trust.map((item, i) => <li key={item.title}>{trustIcons[i]}<span><b>{item.title}</b>{item.text}</span></li>)}
               </ul>

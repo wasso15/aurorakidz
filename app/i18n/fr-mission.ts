@@ -13,6 +13,7 @@ export const missionPage = {
   stats: {
     label: 'La collecte en chiffres', raised: 'Réunis à ce jour', ofGoal: "de l'objectif", toEquip: 'pour équiper la mission.', cta: 'Je complète la collecte',
     children: '24 enfants', groups: 'en 2 groupes de 12', daysLabel: "Les six jours d'ateliers", month: 'déc.', party: 'fête', days: '6 jours', daysNote: "d'ateliers, fête le 31",
+    rate: 'Francs congolais convertis à 1 $ = {rate} FC.',
     note: "Mis à jour chaque samedi. Seul l'argent réellement reçu est compté, pas les promesses.",
   },
   why: {

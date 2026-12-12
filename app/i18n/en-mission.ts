@@ -15,6 +15,7 @@ export const missionPage: MissionPageTexts = {
   stats: {
     label: 'The fundraising in figures', raised: 'Raised so far', ofGoal: 'of the goal', toEquip: 'to equip the mission.', cta: 'Help reach the goal',
     children: '24 children', groups: 'in 2 groups of 12', daysLabel: 'The six workshop days', month: 'Dec', party: 'party', days: '6 days', daysNote: 'of workshops, party on the 31st',
+    rate: 'Congolese francs converted at $1 = {rate} CDF.',
     note: 'Updated every Saturday. Only money actually received is counted, not pledges.',
   },
   why: {

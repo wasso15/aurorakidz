@@ -282,53 +282,67 @@ export async function checkoutDetails(id: string) {
  * Amount collected.
  * -------------------------------------------------------------------------------------------- */
 
-type SessionSummary = { amount: string; currency: string; status: CheckoutStatus; metadata?: Record<string, unknown> | null }
-type Transaction = { requested_amount?: string; currency?: string; status?: PaymentStatus; description?: string | null }
+type SessionSummary = {
+  id: string; amount: string; currency: string; status: CheckoutStatus; metadata?: Record<string, unknown> | null
+  customer_name?: string; customer_email?: string; customer_phone?: string; paid_at?: string | null; created_at?: string; transaction?: string | null
+}
+type Transaction = {
+  id: string; reference?: string; requested_amount?: string; currency?: string; status?: PaymentStatus; description?: string | null; created_at?: string
+}
+
+export type MissionFilter = { metadata: Record<string, string>; description: RegExp; cardCurrency: string; mobileCurrency: string }
 
 /**
- * Money collected for one mission, per currency, cached for `revalidate` seconds (and refreshed
- * by the webhook). Returns null when SasPay cannot be reached.
- *
- * - `cardCurrency` (USD): paid payment pages whose metadata match `metadata`.
- * - `mobileCurrency` (CDF): successful incoming transactions whose description matches
+ * Every paid donation of one mission, as SasPay lists them:
+ * - `cards` (`cardCurrency`, USD): paid payment pages whose metadata match `metadata`.
+ * - `mobiles` (`mobileCurrency`, CDF): successful incoming transactions whose description matches
  *   `description`. SasPay does not give the metadata of a transaction back, so the description
  *   (which names the mission) is what ties them to it.
- * A paid page also creates a transaction, but in the card currency: nothing is counted twice.
+ * A paid page also creates a transaction, but in the card currency: nothing is listed twice.
+ * Throws when SasPay cannot be reached.
  */
-export async function missionTotals(
-  { metadata, description, cardCurrency, mobileCurrency }: { metadata: Record<string, string>; description: RegExp; cardCurrency: string; mobileCurrency: string },
-  revalidate = 300,
-) {
+export async function missionPayments({ metadata, description, cardCurrency, mobileCurrency }: MissionFilter, cache: CallInit = { cache: 'no-store' }) {
+  const cards: SessionSummary[] = []
+  const mobiles: Transaction[] = []
+  for (let page = 1; page <= 20; page++) {
+    const data = await call<{ results?: SessionSummary[]; next?: string | null } | SessionSummary[]>(
+      `/checkout-sessions/?status=PAID&currency=${encodeURIComponent(cardCurrency)}&page_size=100&page=${page}`, cache)
+    const results = Array.isArray(data) ? data : data.results ?? []
+    for (const s of results) {
+      if (s.status !== 'PAID' || s.currency !== cardCurrency) continue
+      if (!Object.entries(metadata).every(([k, v]) => String(s.metadata?.[k] ?? '') === v)) continue
+      cards.push(s)
+    }
+    if (Array.isArray(data) || !data.next || results.length === 0) break
+  }
+
+  let path: string | null = `/transactions/?status=SUCCESS&flow_direction=INBOUND&currency=${encodeURIComponent(mobileCurrency)}&page_size=200`
+  for (let i = 0; path && i < 20; i++) {
+    const data: { results?: Transaction[]; next?: string | null } = await call(path, cache)
+    for (const t of data.results ?? []) {
+      if (t.status !== 'SUCCESS' || t.currency !== mobileCurrency || !t.requested_amount || !description.test(t.description ?? '')) continue
+      mobiles.push(t)
+    }
+    path = nextPath(data.next)
+  }
+  return { cards, mobiles }
+}
+
+/**
+ * Money collected online for one mission, per currency, cached for `revalidate` seconds (and
+ * refreshed by the webhook). Returns null when SasPay cannot be reached.
+ */
+export async function missionTotals(filter: MissionFilter, revalidate = 300) {
   if (!saspayEnabled) return null
-  const cache: CallInit = { next: { revalidate, tags: [totalsTag] } }
   const cents: Record<string, number> = {}
   // summed in cents so that decimals do not drift
   const add = (currency: string, amount: string) => { cents[currency] = (cents[currency] ?? 0) + Math.round(Number(amount) * 100) }
   let count = 0
   try {
-    for (let page = 1; page <= 20; page++) {
-      const data = await call<{ results?: SessionSummary[]; next?: string | null } | SessionSummary[]>(
-        `/checkout-sessions/?status=PAID&currency=${encodeURIComponent(cardCurrency)}&page_size=100&page=${page}`, cache)
-      const results = Array.isArray(data) ? data : data.results ?? []
-      for (const s of results) {
-        if (s.status !== 'PAID' || s.currency !== cardCurrency) continue
-        if (!Object.entries(metadata).every(([k, v]) => String(s.metadata?.[k] ?? '') === v)) continue
-        add(s.currency, s.amount)
-        count++
-      }
-      if (Array.isArray(data) || !data.next || results.length === 0) break
-    }
-
-    let path: string | null = `/transactions/?status=SUCCESS&flow_direction=INBOUND&currency=${encodeURIComponent(mobileCurrency)}&page_size=200`
-    for (let i = 0; path && i < 20; i++) {
-      const data: { results?: Transaction[]; next?: string | null } = await call(path, cache)
-      for (const t of data.results ?? []) {
-        if (t.status !== 'SUCCESS' || t.currency !== mobileCurrency || !t.requested_amount || !description.test(t.description ?? '')) continue
-        add(mobileCurrency, t.requested_amount)
-        count++
-      }
-      path = nextPath(data.next)
-    }
+    const { cards, mobiles } = await missionPayments(filter, { next: { revalidate, tags: [totalsTag] } })
+    for (const s of cards) add(s.currency, s.amount)
+    for (const t of mobiles) add(filter.mobileCurrency, t.requested_amount ?? '0')
+    count = cards.length + mobiles.length
   } catch (error) {
     // 429 included: no retry here, the cache above already spaces the calls out
     console.error('[saspay totals]', error instanceof Error ? error.message : error)

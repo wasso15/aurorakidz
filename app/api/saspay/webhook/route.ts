@@ -1,11 +1,14 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { revalidateTag } from 'next/cache'
+import { after } from 'next/server'
+import { refreshPending } from '../../../lib/donationSync'
 import { totalsTag } from '../../../lib/saspay'
 
 /**
  * Receives SasPay webhooks (https://docs.saspay.me/api-reference/webhooks). Its only job is to
- * refresh the "amount collected" of the donation page as soon as a payment settles. It never
- * marks a donation as paid: that only comes from GET /payments/{id}/verify/.
+ * refresh the "amount collected" of the donation page as soon as a payment settles, and to have the
+ * team's record (app/lib/donations.ts) ask SasPay again about its pending donations. It never marks
+ * a donation as paid itself: that only comes from GET /payments/{id}/verify/.
  *
  * Set up in app.saspay.me → Webhooks: URL https://<site>/api/saspay/webhook, events
  * transaction.success, transaction.failed, transaction.cancelled. Put the signing secret shown
@@ -42,7 +45,11 @@ export async function POST(request: Request) {
     return new Response('Invalid JSON', { status: 400 })
   }
 
-  if (refreshOn.has(event)) revalidateTag(totalsTag, 'max')
+  if (refreshOn.has(event)) {
+    revalidateTag(totalsTag, 'max')
+    // after the answer: SasPay is not kept waiting
+    after(() => refreshPending(10).catch((error) => console.error('[donations] webhook refresh:', error instanceof Error ? error.message : error)))
+  }
   // every authentic delivery (webhook.test included) is acknowledged, or SasPay sends it again
   return new Response(null, { status: 200 })
 }

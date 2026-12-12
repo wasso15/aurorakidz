@@ -1,12 +1,14 @@
 import type { Metadata } from 'next'
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
+import { after } from 'next/server'
 import { missionNumber } from '../../../components/MissionDetails'
 import { Accent, ButtonLink, Eyebrow, plain } from '../../../components/ui'
 import { currentMission } from '../../../content/tour'
 import { isLocale } from '../../../i18n/config'
 import { getDictionary } from '../../../i18n/dictionaries'
 import { checkoutDetails, checkoutStatus, donationCookie, readDonationRef, saspayEnabled, verifyPayment } from '../../../lib/saspay'
+import { settle } from '../../../lib/donations'
 import { mayCheckPayment } from '../../../lib/rateLimit'
 import { href, mailto, missionDonatePath, site, siteOpen } from '../../../lib/site'
 
@@ -49,15 +51,19 @@ export default async function MissionThanksPage({ params }: Props) {
         outcome = verdict(payment.status)
         reference = payment.reference ?? ''
         amount = format(payment.requested_amount, payment.currency)
+        if (outcome === 'paid' || outcome === 'failed') after(() => settle(ref.id, outcome as 'paid' | 'failed', { reference }))
       } else {
         const [status, details] = await Promise.all([checkoutStatus(ref.id), checkoutDetails(ref.id)])
         if (status.transaction_id) {
           const payment = await verifyPayment(status.transaction_id)
           outcome = verdict(payment.status)
           reference = payment.reference || status.transaction_reference || ''
+          const paymentId = status.transaction_id
+          if (outcome === 'paid' || outcome === 'failed') after(() => settle(ref.id, outcome as 'paid' | 'failed', { reference, paymentId }))
         } else {
           // no transaction yet: the donor has not paid (or the page closed); "PAID" alone is not proof
           outcome = status.status === 'EXPIRED' || status.status === 'CANCELLED' ? 'failed' : 'pending'
+          if (outcome === 'failed') after(() => settle(ref.id, 'failed'))
         }
         amount = format(details.amount, details.currency)
       }

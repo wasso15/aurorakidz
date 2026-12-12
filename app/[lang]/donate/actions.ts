@@ -1,6 +1,7 @@
 'use server'
 
 import { randomUUID } from 'node:crypto'
+import { after } from 'next/server'
 import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { missionPage } from '../../content/missionPage'
@@ -12,6 +13,7 @@ import {
   createCheckout, decimalAmount, donationCookie, isUuid, pushMobilePayment, readDonationRef, SaspayError, saspayEnabled,
   verifyPayment, writeDonationRef, type DonationRef,
 } from '../../lib/saspay'
+import { recordStart, settle } from '../../lib/donations'
 import { mayCheckPayment, mayStartPayment } from '../../lib/rateLimit'
 import { missionDonatePath, site } from '../../lib/site'
 
@@ -95,6 +97,11 @@ export async function startMissionDonation(lang: string, _previous: DonationStat
         metadata, idempotencyKey,
       })
       await remember({ kind: 'mobile', id: payment.id, mission: mission.number })
+      // the team's record: pending until SasPay's verification says SUCCESS
+      await recordStart({
+        source: 'saspay', saspay_id: payment.id, mission: mission.number, method: 'mobile', network,
+        amount, currency: 'CDF', first_name: firstName, last_name: lastName, phone, cite, lang,
+      })
       if (!payment.checkoutUrl) return { waiting: { attempt: idempotencyKey, instructions: payment.instructions } }
       checkoutUrl = payment.checkoutUrl
     } catch (error) {
@@ -132,6 +139,10 @@ export async function startMissionDonation(lang: string, _previous: DonationStat
       metadata,
     })
     await remember({ kind: 'card', id: checkout.id, mission: mission.number })
+    await recordStart({
+      source: 'saspay', saspay_id: checkout.id, mission: mission.number, method: 'card',
+      amount, currency: 'USD', first_name: firstName, last_name: lastName, email, phone: phone || null, cite, lang,
+    })
     checkoutUrl = checkout.checkout_url
   } catch (error) {
     logError(error)
@@ -150,7 +161,8 @@ export async function checkMissionPayment(): Promise<PaymentCheck> {
   // too many checks: the screen asks again later, SasPay is not called
   if (!(await mayCheckPayment(ref.id))) return 'pending'
   try {
-    const { status } = await verifyPayment(ref.id)
+    const { status, reference } = await verifyPayment(ref.id)
+    if (status !== 'PENDING') after(() => settle(ref.id, status === 'SUCCESS' ? 'paid' : 'failed', { reference }))
     return status === 'SUCCESS' ? 'paid' : status === 'PENDING' ? 'pending' : 'failed'
   } catch (error) {
     logError(error)
