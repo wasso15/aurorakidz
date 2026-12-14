@@ -10,7 +10,7 @@ import { isLocale } from '../../i18n/config'
 import { getDictionary } from '../../i18n/dictionaries'
 import { missionNumber } from '../../components/MissionDetails'
 import {
-  createCheckout, decimalAmount, donationCookie, isUuid, pushMobilePayment, readDonationRef, SaspayError, saspayEnabled,
+  createCheckout, decimalAmount, donationCookie, donationKey, isUuid, pushMobilePayment, readDonationRef, SaspayError, saspayEnabled,
   verifyPayment, writeDonationRef, type DonationRef,
 } from '../../lib/saspay'
 import { recordStart, settle } from '../../lib/donations'
@@ -21,6 +21,8 @@ export type DonationError = 'amount' | 'name' | 'email' | 'phone' | 'network' | 
 /** `waiting`: the request is on the donor's phone; `attempt` tells one attempt from the next. */
 export type DonationState = { error?: DonationError; waiting?: { attempt: string; instructions: string[] } }
 export type PaymentCheck = 'paid' | 'pending' | 'failed' | 'unknown'
+/** `key`: anonymous reference of the payment once it is paid (Meta Pixel, see components/MetaPixel.tsx). */
+export type PaymentAnswer = { status: PaymentCheck; key?: string }
 
 const text = (data: FormData, name: string) => String(data.get(name) ?? '').trim()
 
@@ -155,19 +157,19 @@ export async function startMissionDonation(lang: string, _previous: DonationStat
  * State of the donor's mobile money payment, asked by the waiting screen every few seconds.
  * The payment is the one in the donor's cookie, never an id sent by the browser.
  */
-export async function checkMissionPayment(): Promise<PaymentCheck> {
+export async function checkMissionPayment(): Promise<PaymentAnswer> {
   const ref = readDonationRef((await cookies()).get(donationCookie)?.value)
-  if (!ref || ref.kind !== 'mobile' || !saspayEnabled) return 'unknown'
+  if (!ref || ref.kind !== 'mobile' || !saspayEnabled) return { status: 'unknown' }
   // too many checks: the screen asks again later, SasPay is not called
-  if (!(await mayCheckPayment(ref.id))) return 'pending'
+  if (!(await mayCheckPayment(ref.id))) return { status: 'pending' }
   try {
     const { status, reference } = await verifyPayment(ref.id)
     if (status !== 'PENDING') after(() => settle(ref.id, status === 'SUCCESS' ? 'paid' : 'failed', { reference }))
-    return status === 'SUCCESS' ? 'paid' : status === 'PENDING' ? 'pending' : 'failed'
+    return status === 'SUCCESS' ? { status: 'paid', key: donationKey(ref.id) } : { status: status === 'PENDING' ? 'pending' : 'failed' }
   } catch (error) {
     logError(error)
-    if (error instanceof SaspayError && error.status === 404) return 'unknown'
+    if (error instanceof SaspayError && error.status === 404) return { status: 'unknown' }
     // a 429 or a network hiccup: the screen simply asks again a little later
-    return 'pending'
+    return { status: 'pending' }
   }
 }

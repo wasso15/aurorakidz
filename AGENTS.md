@@ -74,6 +74,8 @@ The record: an online donation is written `pending` when the payment starts and 
 
 Amounts in francs are also shown in dollars (`app/lib/currency.ts`), for display only: the rate is the fixed one set in /admin → Réglages, else the day's rate from a free public source (refreshed every 6 hours), else `cdfPerUsd` in `missionPage.ts`. Each new donation keeps the day's rate (`cdf_per_usd`) for the books.
 
+Meta Pixel (`app/components/MetaPixel.tsx`, id in `site.metaPixelId`, replaced by `NEXT_PUBLIC_META_PIXEL_ID` if set; empty turns it off): on the public pages only, not /admin. PageView on every page, InitiateCheckout when a donation is sent, Donate once a payment is confirmed (waiting screen or thank-you page, counted once per payment through an anonymous key, `donationKey`), in dollars when a rate is known. No name, phone or email is sent to Meta.
+
 How a donation is paid: mobile money (CDF, networks of the DRC listed in `missionDonation` in `app/content/tour.ts`) goes through `POST /payments/softpay/` with an `Idempotency-Key`; the request arrives on the donor's phone and the form waits, asking `/verify/` every 4 seconds. Cards (USD) go through a SasPay payment page (`/checkout-sessions/`), then back to `thanks/`. A donation counts as paid only when `GET /payments/{id}/verify/` answers `SUCCESS` (`app/lib/saspay.ts`); the webhook (`app/api/saspay/webhook/route.ts`) never does more than refresh the amount collected. That amount ties mobile money payments to their mission by their description (`missionPaymentLabel`): do not change it during a mission.
 
 To test in the sandbox (`sk_test_` key), the last digit of the phone number decides the outcome: `0` paid, `1` failed, `2` insufficient balance, `9` stays pending.

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { Footer } from '../components/Footer'
 import { MobileBar } from '../components/MobileBar'
 import { Analytics } from '@vercel/analytics/next'
+import { MetaPixel } from '../components/MetaPixel'
 import { Motion } from '../components/Motion'
 import { Navbar } from '../components/Navbar'
 import { SiteChrome } from '../components/SiteChrome'
@@ -86,6 +87,7 @@ export default async function RootLayout({ children, params }: Props) {
         <Motion />
         {/* visits, counted by Vercel Analytics (turn it on in the Vercel project: Analytics tab) */}
         <Analytics />
+        <MetaPixel />
         <JsonLd data={organizationJsonLd(lang)} />
       </body>
     </html>

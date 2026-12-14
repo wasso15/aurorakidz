@@ -1,4 +1,5 @@
 import 'server-only'
+import { createHash } from 'node:crypto'
 
 /**
  * SasPay client (https://docs.saspay.me), server side only: the secret key gives full access
@@ -361,6 +362,9 @@ export async function missionTotals(filter: MissionFilter, revalidate = 300) {
 export const donationCookie = 'ak_mission_payment'
 
 export type DonationRef = { kind: 'mobile' | 'card'; id: string; mission: number }
+
+/** An anonymous reference of a payment, for the Meta Pixel (one Donate per payment): not the SasPay id. */
+export const donationKey = (id: string) => createHash('sha256').update(`aurora-kidz-pixel:${id}`).digest('hex').slice(0, 20)
 
 export const writeDonationRef = (r: DonationRef) => `${r.kind === 'mobile' ? 'p' : 'c'}.${r.id}.${r.mission}`
 

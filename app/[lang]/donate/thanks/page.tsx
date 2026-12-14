@@ -7,7 +7,9 @@ import { Accent, ButtonLink, Eyebrow, plain } from '../../../components/ui'
 import { currentMission } from '../../../content/tour'
 import { isLocale } from '../../../i18n/config'
 import { getDictionary } from '../../../i18n/dictionaries'
-import { checkoutDetails, checkoutStatus, donationCookie, readDonationRef, saspayEnabled, verifyPayment } from '../../../lib/saspay'
+import { PixelDonation } from '../../../components/MetaPixel'
+import { exchangeRate } from '../../../lib/currency'
+import { checkoutDetails, checkoutStatus, donationCookie, donationKey, readDonationRef, saspayEnabled, verifyPayment } from '../../../lib/saspay'
 import { settle } from '../../../lib/donations'
 import { mayCheckPayment } from '../../../lib/rateLimit'
 import { href, mailto, missionDonatePath, site, siteOpen } from '../../../lib/site'
@@ -34,6 +36,8 @@ export default async function MissionThanksPage({ params }: Props) {
   let outcome: Outcome = 'unknown'
   let amount = ''
   let reference = ''
+  // the amount paid, for the Meta Pixel
+  let paid: { value: number; currency: string } | null = null
   // the mission the donation was made for (kept with the payment), else the current one
   const number = ref?.mission || currentMission().number
   const format = (value: string | undefined, currency: string | undefined) => value && currency
@@ -51,6 +55,7 @@ export default async function MissionThanksPage({ params }: Props) {
         outcome = verdict(payment.status)
         reference = payment.reference ?? ''
         amount = format(payment.requested_amount, payment.currency)
+        if (outcome === 'paid' && payment.requested_amount && payment.currency) paid = { value: Number(payment.requested_amount), currency: payment.currency }
         if (outcome === 'paid' || outcome === 'failed') after(() => settle(ref.id, outcome as 'paid' | 'failed', { reference }))
       } else {
         const [status, details] = await Promise.all([checkoutStatus(ref.id), checkoutDetails(ref.id)])
@@ -66,18 +71,23 @@ export default async function MissionThanksPage({ params }: Props) {
           if (outcome === 'failed') after(() => settle(ref.id, 'failed'))
         }
         amount = format(details.amount, details.currency)
+        if (outcome === 'paid') paid = { value: Number(details.amount), currency: details.currency }
       }
     } catch (error) {
       console.error('[mission donation thanks]', error instanceof Error ? error.message : error)
     }
   }
 
+  // counted in dollars when the rate is known, like on the form
+  const rate = paid?.currency === 'CDF' ? await exchangeRate() : null
+  const pixel = ref && paid && Number.isFinite(paid.value) ? (rate ? { value: paid.value / rate.cdfPerUsd, currency: 'USD' } : paid) : null
   const n = missionNumber(number)
   const donate = href(lang, missionDonatePath)
   const block = th[outcome]
 
   return (
     <div className="hero-don retour">
+      {pixel && ref ? <PixelDonation id={donationKey(ref.id)} value={pixel.value} currency={pixel.currency} /> : null}
       <div className="wrap">
         <div className="centre">
           <Eyebrow>{dict.missionDonate.eyebrow.replace('{n}', n)}</Eyebrow>
