@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from 'react'
 import { checkMissionPayment, startMissionDonation, type DonationError, type DonationState, type PaymentCheck } from '../[lang]/donate/actions'
+import { trackDonation, trackPixel } from './MetaPixel'
 import type { missionDonation as Config, PaymentMethod } from '../content/tour'
 import type { MissionPageTexts } from '../i18n/fr-mission'
 import type { FeeTier } from '../lib/saspay'
@@ -95,6 +96,8 @@ export function MissionDonationForm({ lang, labels: t, config, enabled, sandbox,
   const tier = network ? fees?.[network.code]?.find((f) => chosen >= f.min && (f.max === null || chosen <= f.max)) : undefined
   const fee = tier ? Math.ceil(Math.max(chosen * tier.percent / 100 + tier.fixed, tier.minFee)) : null
   const amountText = chosen ? money(chosen) : '—'
+  // for Meta: in dollars when the rate is known, so that every donation is counted in one currency
+  const pixelValue = mobile && cdfPerUsd ? { value: chosen / cdfPerUsd, currency: 'USD' } : { value: chosen, currency: rules.currency }
   const name = network?.name ?? ''
 
   if (!enabled) {
@@ -117,6 +120,7 @@ export function MissionDonationForm({ lang, labels: t, config, enabled, sandbox,
         instructions={state.waiting.instructions}
         thanksHref={thanksHref}
         onClose={() => setClosed(state.waiting!.attempt)}
+        onPaid={(key) => trackDonation(key, pixelValue.value, pixelValue.currency)}
       />
     )
   }
@@ -141,6 +145,7 @@ export function MissionDonationForm({ lang, labels: t, config, enabled, sandbox,
     const data = new FormData()
     const values = { method, amount: String(chosen), firstName: first, lastName: last, email: mobile ? '' : email, cite: cite ? 'yes' : 'no', attempt: crypto.randomUUID(), ...(mobile ? { phone: `+243${phone}`, network: network?.code ?? '' } : {}) }
     for (const [key, value] of Object.entries(values)) data.set(key, value)
+    trackPixel('InitiateCheckout', { value: Math.round(pixelValue.value * 100) / 100, currency: pixelValue.currency })
     startTransition(() => send(data))
   }
 
@@ -246,8 +251,10 @@ export function MissionDonationForm({ lang, labels: t, config, enabled, sandbox,
 }
 
 /** The request is on the donor's phone: checks every few seconds until the operator answers. */
-function Waiting({ t, text, paid, name, instructions, thanksHref, onClose }: {
+function Waiting({ t, text, paid, name, instructions, thanksHref, onClose, onPaid }: {
   t: Labels; text: string; paid: string; name: string; instructions: string[]; thanksHref: string; onClose: () => void
+  /** Once the payment is confirmed, with its anonymous reference (Meta Pixel). */
+  onPaid: (key: string) => void
 }) {
   const [status, setStatus] = useState<PaymentCheck | 'slow'>('pending')
   const title = useRef<HTMLHeadingElement>(null)
@@ -260,8 +267,10 @@ function Waiting({ t, text, paid, name, instructions, thanksHref, onClose }: {
     async function tick() {
       // a hidden tab does not ask: it checks again as soon as it is visible
       const hidden = document.visibilityState === 'hidden'
-      const result = hidden ? 'pending' : await checkMissionPayment().catch(() => 'pending' as const)
+      const answer = hidden ? { status: 'pending' as const } : await checkMissionPayment().catch(() => ({ status: 'pending' as const }))
       if (stopped) return
+      const result = answer.status
+      if (result === 'paid' && 'key' in answer && answer.key) onPaid(answer.key)
       if (result === 'paid' || result === 'failed') setStatus(result)
       else if (result === 'unknown' || (!hidden && Date.now() - started > pollFor * 1000)) setStatus('slow')
       else timer = setTimeout(tick, pollEvery * 1000)

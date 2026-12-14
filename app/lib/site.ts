@@ -16,6 +16,8 @@ export const site = {
   foundingYear: 2022,
   /** Public profiles (Facebook, Instagram, LinkedIn, YouTube…), used in the footer and in structured data. */
   social: [] as string[],
+  /** Meta Pixel (Events Manager). Public: it appears in every page. NEXT_PUBLIC_META_PIXEL_ID replaces it; empty turns the pixel off. */
+  metaPixelId: (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? '1106814015725898').trim(),
 }
 
 /** Every page of the site, as a path without the language prefix. */
